@@ -2,6 +2,41 @@
 let
   proxy = import ../config/proxy.nix;
   controller = config.sops.placeholder.mihomo-controller;
+  # Keep only ciphertext across boots. A changed SOPS file starts a new cache.
+  cacheId = builtins.hashFile "sha256" ../secrets/mihomo.yaml;
+  paths = ''
+    set -eu
+    umask 077
+    export PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.age pkgs.curl ]}
+    live="$XDG_RUNTIME_DIR/mihomo/providers/subscription.yaml"
+    cache="$HOME/.cache/boring-mihomo/${cacheId}.age"
+  '';
+  restore = pkgs.writeShellScript "mihomo-restore" (paths + ''
+    test -s "$cache" || exit 0
+    mkdir -p "$(dirname "$live")"
+    tmp=$(mktemp "$live.XXXXXX")
+    trap 'rm -f "$tmp"' EXIT
+    if age -d -i "${config.sops.age.keyFile}" "$cache" > "$tmp" && test -s "$tmp"; then
+      # Keep the original age of the download for Mihomo's update interval.
+      touch -r "$cache" "$tmp"
+      mv "$tmp" "$live"
+    fi
+  '');
+  refresh = pkgs.writeShellScript "mihomo-refresh" (paths + ''
+    if ! test -s "$live"; then
+      # Never pass the controller token as a command argument or log the reply.
+      printf 'Authorization: Bearer %s\n' "$(cat "$XDG_RUNTIME_DIR/secrets/mihomo-controller")" |
+        curl -q --noproxy '*' -fs --max-time 25 --header @- -X PUT -o /dev/null \
+          '${proxy.dashboard}/providers/proxies/Subscription' || exit 0
+    fi
+    test -s "$live" && test "$live" -nt "$cache" || exit 0
+    mkdir -p "$(dirname "$cache")"
+    tmp=$(mktemp "$cache.XXXXXX")
+    trap 'rm -f "$tmp"' EXIT
+    age -R ${../identities/recipient.txt} "$live" > "$tmp"
+    touch -r "$live" "$tmp"
+    mv "$tmp" "$cache"
+  '');
   shared = ''
     mixed-port: ${toString proxy.mixedPort}
     allow-lan: false
@@ -47,6 +82,32 @@ in
       - MATCH,Proxy
   '';
 
+  systemd.user.timers.mihomo-refresh = {
+    Unit.PartOf = [ "mihomo.service" ];
+    Install.WantedBy = [ "mihomo.service" ];
+    Timer = {
+      OnActiveSec = "20s";
+      OnUnitInactiveSec = "2min";
+      AccuracySec = "5s";
+    };
+  };
+
+  systemd.user.services.mihomo-refresh = {
+    Unit = {
+      Description = "Retry missing Mihomo subscriptions and encrypt refreshed nodes";
+      After = [ "mihomo.service" ];
+      PartOf = [ "mihomo.service" ];
+      Requisite = [ "mihomo.service" ];
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = refresh;
+      LimitCORE = 0;
+      StandardOutput = "null";
+      StandardError = "null";
+    };
+  };
+
   systemd.user.services.mihomo = {
     Unit = {
       Description = "Mihomo local proxy and dashboard API";
@@ -64,7 +125,10 @@ in
       StandardOutput = "null";
       StandardError = "null";
       NoNewPrivileges = true;
-      ExecStartPre = "${pkgs.coreutils}/bin/install -m 0600 %t/secrets/rendered/mihomo-initial.yaml %t/mihomo/config.yaml";
+      ExecStartPre = [
+        "${pkgs.coreutils}/bin/install -m 0600 %t/secrets/rendered/mihomo-initial.yaml %t/mihomo/config.yaml"
+        "${restore}"
+      ];
       ExecStart = "${lib.getExe pkgs.mihomo} -d %t/mihomo -f %t/mihomo/config.yaml -ext-ui ${pkgs.metacubexd}";
       Restart = "on-failure";
       RestartSec = 3;
