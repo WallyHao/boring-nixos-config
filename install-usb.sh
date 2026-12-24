@@ -27,9 +27,11 @@ if (( EUID != 0 )); then
     export XDG_CACHE_HOME=$HOME/Documents/Codex/2026-12-23/wo/work/cache
     export TMPDIR=$XDG_CACHE_HOME/tmp
     mkdir -p "$XDG_CACHE_HOME" "$TMPDIR"
-    [[ ! -e result || -L result ]] || die "Unexpected result file"
-    nix build .#nixosConfigurations.boring.config.system.build.toplevel
-    system=$(readlink -e result)
+    # Keep the system rooted until the privileged install finishes.
+    build_dir=$(mktemp -d)
+    trap 'rm -f -- "$build_dir/system"; rmdir -- "$build_dir"' EXIT
+    nix build --out-link "$build_dir/system" .#nixosConfigurations.boring.config.system.build.toplevel
+    system=$(readlink -e "$build_dir/system")
     echo "Target: $disk  |  System: $system"
     echo "No additional backup will be created. Only the previous home backup is retained."
     echo "After verification, this replaces external boot files and deletes Ember @nix and @persist, including the old home."
@@ -37,7 +39,8 @@ if (( EUID != 0 )); then
         udisksctl unmount --block-device "$(readlink -e "$data")"
     fi
     [[ -z $(lsblk -dnro MOUNTPOINTS "$data") ]] || die 'Close external files and unmount EMBER_SYSTEM first.'
-    exec sudo unshare --mount --propagation private -- bash "$PWD/install-usb.sh" "$system"
+    sudo unshare --mount --propagation private -- bash "$PWD/install-usb.sh" "$system"
+    exit 0
 fi
 export PATH=/run/current-system/sw/bin
 [[ ${SUDO_USER:-} == wallyhao && -t 0 && $# == 1 ]] || die 'Start without sudo'

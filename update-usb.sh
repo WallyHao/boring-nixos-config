@@ -22,8 +22,11 @@ if (( EUID != 0 )); then
     keydir=/persist/home/wallyhao/.ssh
     [[ -s $keydir/boring_ed25519 && -s $keydir/boring.conf ]]
     cmp nixos/huginn.pub "$keydir/boring_ed25519.pub"
-    nix build --offline .#nixosConfigurations.boring.config.system.build.toplevel
-    system=$(readlink -e result)
+    # Keep the system rooted until the privileged update finishes.
+    build_dir=$(mktemp -d)
+    trap 'rm -f -- "$build_dir/system"; rmdir -- "$build_dir"' EXIT
+    nix build --offline --out-link "$build_dir/system" .#nixosConfigurations.boring.config.system.build.toplevel
+    system=$(readlink -e "$build_dir/system")
     grep -Fxqf nixos/huginn.pub "$system/etc/ssh/authorized_keys.d/wallyhao"
     echo "Updating $disk to $system"
     if [[ $(lsblk -dnro MOUNTPOINTS "$data") == /run/media/wallyhao/BORING_SYSTEM ]]; then
