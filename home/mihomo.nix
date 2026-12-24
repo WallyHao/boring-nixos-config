@@ -63,6 +63,8 @@ in
   sops.templates."mihomo-initial.yaml".content = shared + ''
     mode: rule
     log-level: warning
+    profile:
+      store-selected: false
     proxy-providers:
       Subscription:
         type: http
@@ -73,6 +75,8 @@ in
       - name: Proxy
         type: select
         use: [Subscription]
+        # Mihomo evaluates backtick-separated filters in order and removes duplicates.
+        filter: '香港Y05\b`.*'
     rules:
       - DOMAIN-SUFFIX,local,DIRECT
       - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
