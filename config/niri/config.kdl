@@ -1,4 +1,26 @@
 prefer-no-csd
+overview {
+    // Preserve both edges of maximized and half-width windows in overview.
+    zoom 0.7
+    backdrop-color "#@{base00}"
+}
+layer-rule {
+    match namespace="^wallpaper$"
+    place-within-backdrop true
+}
+cursor {
+    xcursor-theme "@{cursorName}"
+    xcursor-size @{cursorSize}
+}
+input {
+    touchpad {
+        natural-scroll
+        tap
+        drag true
+        tap-button-map "left-right-middle"
+        click-method "clickfinger"
+    }
+}
 // udev selects i915 on Huginn and amdgpu on Mjolnir.
 debug {
     render-drm-device "/dev/dri/boring-render"
@@ -12,7 +34,7 @@ layout {
     }
     focus-ring { off; }
     border {
-        width 2
+        width @{borderWidth}
         active-color "#@{upper.base05}"
         inactive-color "#@{upper.base02}"
     }

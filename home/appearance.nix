@@ -29,8 +29,7 @@ in
   home.pointerCursor = {
     enable = true;
     package = pkgs.bibata-cursors;
-    name = "Bibata-Original-Ice";
-    size = 36;
+    inherit (theme.cursor) name size;
     gtk.enable = true;
     x11.enable = true;
   };

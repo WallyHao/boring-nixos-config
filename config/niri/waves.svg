@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="48" viewBox="0 0 96 48">
+  <defs>
+    <g id="wave" fill="#@{base00}" stroke="#@{base0C}" stroke-opacity="WAVE_OPACITY">
+      <circle r="48"/>
+      <circle r="40"/>
+      <circle r="32"/>
+      <circle r="24"/>
+      <circle r="16"/>
+      <circle r="8"/>
+    </g>
+  </defs>
+  <rect width="96" height="48" fill="#@{base00}"/>
+  <use href="#wave" x="48" y="24"/>
+  <use href="#wave" x="0" y="48"/>
+  <use href="#wave" x="96" y="48"/>
+  <use href="#wave" x="48" y="72"/>
+  <use href="#wave" x="0" y="96"/>
+  <use href="#wave" x="96" y="96"/>
+</svg>

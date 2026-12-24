@@ -41,8 +41,12 @@ in
     Addon=rime
     Configurable=True
   '';
-  xdg.dataFile."fcitx5/themes/zenwritten".source = pkgs.writeTextDir "theme.conf"
-    (render ../config/fcitx5/themes/zenwritten/theme.conf);
+  xdg.dataFile."fcitx5/themes/zenwritten".source = pkgs.linkFarm "zenwritten-fcitx5" (
+    map (name: {
+      inherit name;
+      path = pkgs.writeText name (render (../config/fcitx5/themes/zenwritten + "/${name}"));
+    }) [ "theme.conf" "panel.svg" ]
+  );
   xdg.dataFile."fcitx5/rime/default.custom.yaml".source = ../config/rime/default.custom.yaml;
   xdg.dataFile."fcitx5/rime/rime_ice.custom.yaml".source = ../config/rime/rime_ice.custom.yaml;
   xdg.configFile."nvim/init.lua".text = render ../config/nvim/init.lua;

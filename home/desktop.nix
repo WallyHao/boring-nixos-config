@@ -22,6 +22,20 @@ let
   lockImage = pkgs.runCommand "boring-lock.png" { } ''
     ${pkgs.librsvg}/bin/rsvg-convert ${pkgs.writeText "lock.svg" (render ../config/swaylock/lock.svg)} -o "$out"
   '';
+  waves = opacity: builtins.replaceStrings [ "WAVE_OPACITY" ] [ opacity ] (render ../config/niri/waves.svg);
+  overviewTile = pkgs.runCommand "overview-waves.png" { } ''
+    ${pkgs.librsvg}/bin/rsvg-convert ${pkgs.writeText "waves.svg" (waves "0.14")} -o "$out"
+  '';
+  desktopSvg = builtins.replaceStrings [ "<!-- waves -->" ] [ (waves "0.28") ] (render ../config/niri/desktop.svg);
+  desktopImage = pkgs.runCommand "desktop-waves.png" { } ''
+    ${pkgs.librsvg}/bin/rsvg-convert ${pkgs.writeText "desktop.svg" desktopSvg} -o "$out"
+  '';
+  # Niri routes swaybg's default "wallpaper" namespace to the overview.
+  desktopBg = pkgs.swaybg.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      substituteInPlace main.c --replace-fail '"wallpaper"' '"desktop-waves"'
+    '';
+  });
   session = command: {
     Unit = {
       Description = command;
@@ -80,6 +94,8 @@ in
     extraConfig.SCREENSHOTS = "${config.xdg.userDirs.pictures}/Screenshots";
   };
   systemd.user.services = {
+    overview-wallpaper = session "${pkgs.swaybg}/bin/swaybg -m tile -i ${overviewTile}";
+    desktop-wallpaper = session "${desktopBg}/bin/swaybg -m stretch -i ${desktopImage}";
     foot = session "${pkgs.foot}/bin/foot --server";
     waybar = session "${pkgs.waybar}/bin/waybar";
     mako = session "${pkgs.mako}/bin/mako";

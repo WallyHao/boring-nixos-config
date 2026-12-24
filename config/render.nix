@@ -1,7 +1,7 @@
 # Expand only explicit @{...} references at build time. Unknown names fail evaluation.
 lib:
 let
-  inherit (import ./theme.nix) colors font fontDescription;
+  inherit (import ./theme.nix) borderWidth colors cursor font fontDescription;
   rgb = hex: map (i: lib.fromHexString (builtins.substring i 2 hex)) [ 0 2 4 ];
   bind = import ./keys.nix;
   keyNames = {
@@ -20,6 +20,9 @@ let
     inherit fontDescription;
     fontFamily = font.family;
     fontPixels = toString font.pixels;
+    cursorName = cursor.name;
+    cursorSize = toString cursor.size;
+    borderWidth = toString borderWidth;
     upper = builtins.mapAttrs (_: lib.toUpper) colors;
     rgb = builtins.mapAttrs (_: hex: lib.concatMapStringsSep ";" toString (rgb hex)) colors;
   };

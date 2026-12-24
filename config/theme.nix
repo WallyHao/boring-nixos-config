@@ -18,6 +18,11 @@ let
 in
 {
   inherit colors palette font;
+  borderWidth = 2;
+  cursor = {
+    name = "Bibata-Modern-Ice";
+    size = 32;
+  };
   fontDescription = "${font.family} ${builtins.toJSON font.points}";
   # OMP and Lithe use the same ANSI ramp. Foot has separate bright colors.
   ansi = with palette; [
