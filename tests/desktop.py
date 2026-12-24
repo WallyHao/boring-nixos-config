@@ -7,6 +7,19 @@ for unit in ("waybar", "foot", "fcitx5", "swayidle", "mako", "cliphist-text", "c
 machine.succeed(user + "'niri validate && foot -C && rofi -rasi-validate ~/.config/rofi/config.rasi'")
 
 
+# Check the installed files, not the templates in the repository snapshot.
+bindings = machine.succeed(user + "'cat ~/.config/niri/config.kdl'").split("binds {", 1)[1]
+chords = [line.split()[0].lower() for line in bindings.splitlines() if "{" in line]
+assert len(chords) == len(set(chords)), "Duplicate Niri binding"
+for path in (
+    "niri/config.kdl", "waybar/config.jsonc", "waybar/style.css", "foot/foot.ini",
+    "rofi/zenwritten.rasi", "mako/config", "swaylock/config", "nvim/init.lua",
+    "btop/themes/zenwritten.theme",
+):
+    content = machine.succeed(user + f"'cat ~/.config/{path}'")
+    assert "@{" not in content, f"Unexpanded setting in {path}"
+
+
 for key, relative in {
     "DOCUMENTS": "Documents",
     "DOWNLOAD": "Downloads",
@@ -27,6 +40,7 @@ def launch(command: str) -> None:
 
 machine.fail(user + "'command -v keepassxc'")
 machine.fail(user + "'command -v clashtui'")
+machine.succeed(user + "'codex --version && lithe theme current --json | jq -e \".ok and .theme.valid\"'")
 machine.succeed(user + "'command -v steam && omp --version'")
 machine.succeed(user + "'command -v mihomo && test -f ~/.config/systemd/user/metacubexd.service'")
 machine.succeed(user + "'command -v age && command -v sops && test ! -e /run/user/1000/age/keys.txt'")
