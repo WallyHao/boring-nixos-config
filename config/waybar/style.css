@@ -31,5 +31,6 @@ window#waybar { background: transparent; color: #bbbbbb; }
 #workspaces button.urgent { color: #e8838f; }
 
 #clock { padding-right: 12px; color: #84b2b5; }
+#custom-locked { margin: -1px 0; padding-left: 12px; color: #e3ad8b; }
 #clock.date { padding: 0 0 0 12px; color: #999595; }
 #clock.day { padding: 0 13px; color: #999595; }

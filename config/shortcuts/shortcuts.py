@@ -10,6 +10,7 @@ GROUPS = {
         ("Terminal", "Win Enter"),
         ("Launcher", "Win D"),
         ("Quick settings", "Win T"),
+        ("Unlock secrets", "Win U"),
         ("Files", "Win E"),
         ("Chromium", "Win B"),
         ("MetaCubeXD", "Win P"),
@@ -38,7 +39,8 @@ GROUPS = {
     "Workspaces": [
         ("Go to workspace", "Win 1–9"),
         ("Send column to workspace", "Win Shift 1–9"),
-        ("Previous / next", "Win PgUp/PgDn", "Win I/U"),
+        ("Previous workspace", "Win PgUp", "Win I"),
+        ("Next workspace", "Win PgDn"),
         ("Send column up / down", "Win Ctrl PgUp/PgDn", "Win Ctrl I/U"),
         ("Reorder workspace", "Win Shift PgUp/PgDn", "Win Shift I/U"),
         ("Previous / next workspace", "Win Wheel↕"),

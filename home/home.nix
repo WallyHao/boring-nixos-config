@@ -6,6 +6,7 @@
     ./appearance.nix
     ./chromium.nix
     ./secrets.nix
+    ./github.nix
     ./desktop.nix
   ];
 

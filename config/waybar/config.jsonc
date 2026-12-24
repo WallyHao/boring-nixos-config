@@ -29,7 +29,15 @@
     "format": "{index}",
     "on-click": "activate"
   },
+  "custom/locked": {
+    "exec": "if [ ! -s \"$XDG_RUNTIME_DIR/age/keys.txt\" ] || [ ! -s \"$XDG_RUNTIME_DIR/secrets/verification\" ]; then echo ''; fi",
+    "interval": 3,
+    "hide-empty-text": true,
+    "tooltip-format": "Unlock secrets · Win + U",
+    "on-click": "systemctl --user start --no-block age-unlock.service"
+  },
   "modules-right": [
+    "custom/locked",
     "clock#date",
     "clock#day",
     "clock"

@@ -45,6 +45,7 @@ window-rule {
 }
 
 binds {
+    Mod+U repeat=false { spawn "systemctl" "--user" "start" "--no-block" "age-unlock.service"; }
     Mod+T repeat=false { spawn "boring-quick-settings"; }
     Mod+Return { spawn "footclient"; }
     Mod+D { spawn-sh "zsh -f ~/.config/rofi/launch.zsh"; }
@@ -98,7 +99,6 @@ binds {
     // Workspaces
     Mod+Page_Down      { focus-workspace-down; }
     Mod+Page_Up        { focus-workspace-up; }
-    Mod+U              { focus-workspace-down; }
     Mod+I              { focus-workspace-up; }
     Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
     Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }

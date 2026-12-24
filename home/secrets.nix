@@ -45,6 +45,7 @@ let
     fi
     mv "$tmp" "$dir/keys.txt"
     if ! systemctl --user restart sops-nix.service; then
+      rm -f "$dir/keys.txt"
       echo 'Decryption failed. Check systemctl --user status sops-nix.service'
       read -r
       exit 1
@@ -61,7 +62,6 @@ let
   '';
 in
 {
-  home.sessionVariables.SOPS_AGE_KEY_FILE = key;
   sops = {
     age.keyFile = key;
     defaultSymlinkPath = "%r/secrets";
