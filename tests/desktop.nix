@@ -1,6 +1,8 @@
 { home-manager, sops-nix }:
 {
   name = "boring-desktop";
+  # The desktop module sets a narrow license allowlist for Steam.
+  node.pkgsReadOnly = false;
   nodes.machine = { pkgs, ... }: {
     imports = [
       home-manager.nixosModules.home-manager

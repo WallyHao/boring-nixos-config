@@ -16,6 +16,8 @@ in
     enable = true;
     extraOpts.PasswordManagerEnabled = false;
   };
+  programs.steam.enable = true;
+  nixpkgs.config.allowUnfreePackages = [ "steam" "steam-unwrapped" "steam-run" ];
   programs.dconf.enable = true;
   security.polkit.enable = true;
   security.pam.services.swaylock = { };
