@@ -17,4 +17,8 @@ in
     inherit url;
     bypass = "localhost,${host},::1";
   };
+  steam = {
+    inherit url;
+    bypass = "localhost,${host},::1,steamcontent.com,steamserver.net";
+  };
 }

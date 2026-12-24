@@ -1,6 +1,7 @@
 { pkgs, lib, ... }:
 let
   session = "${pkgs.niri}/bin/niri-session";
+  steamProxy = (import ../config/proxy.nix).steam;
 in
 {
   programs.niri = {
@@ -16,7 +17,16 @@ in
     enable = true;
     extraOpts.PasswordManagerEnabled = false;
   };
-  programs.steam.enable = true;
+  programs.steam = {
+    enable = true;
+    package = pkgs.steam.override {
+      extraEnv = {
+        http_proxy = steamProxy.url;
+        https_proxy = steamProxy.url;
+        no_proxy = steamProxy.bypass;
+      };
+    };
+  };
   nixpkgs.config.allowUnfreePackages = [ "steam" "steam-unwrapped" "steam-run" ];
   programs.dconf.enable = true;
   security.polkit.enable = true;
