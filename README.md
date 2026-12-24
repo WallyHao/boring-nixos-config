@@ -129,7 +129,14 @@ and SSH do not depend on unlocking. The identity stays in the runtime
 directory until shutdown. Locking and suspending do not clear it.
 The regular age CLI remains unchanged.
 
-- 私钥密文存放在 `~/.config/sops/age/keys.txt.age`，公钥在同目录的 `recipient.txt` 和项目的 `.sops.yaml`。请自行妥善保管加密文件及口令。仅凭公钥、口令或 Git 仓库无法恢复私钥。
+### Restore the age identity
+
+The [identity backup](identities/README.md) and SOPS ciphertext are public.
+A single clone and the matching passphrase are sufficient to recover the
+stored credentials. No separate identity repository is required. The runtime
+unlock service still reads the local copy in `~/.config/sops/age/`.
+Follow the recovery instructions before the first unlock on a fresh account.
+
 - 私钥解密到 `/run/user/1000/age/keys.txt`，sops-nix 按 `home/secrets.nix` 的声明将凭据发布到 `$XDG_RUNTIME_DIR/secrets`。不要将解密结果写到项目里。自动登录和未加密系统不能防御离线篡改。
 - 项目根目录执行 `sops edit secrets/network.yaml`，保留 wifi 值的 `802-11-wireless-security.psk:` 前缀。该值用于现有 NetworkManager 连接的 passwd-file。解锁后没有活动 Wi-Fi 才尝试此连接。手动重试用 `systemctl --user start wifi-after-unlock.service`。其他网络不会自动迁移。
 - `secrets/services.yaml` 内的 verification 是验证解密的标记。添加开发凭据可执行 `sops edit secrets/development.yaml`，在 home/secrets.nix 声明需要导出的字段，确认只暂存密文。不要将令牌写到命令参数、环境配置或终端历史中。
