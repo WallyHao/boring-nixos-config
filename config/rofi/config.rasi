@@ -4,5 +4,13 @@ configuration {
     disable-history: false;
     max-history-size: 50;
     display-run: "❯";
+    // Step through the horizontal launcher in logical order.
+    ml-row-up: "";
+    ml-row-down: "";
+    kb-element-prev: "ISO_Left_Tab,ScrollUp";
+    kb-element-next: "Tab,ScrollDown";
+    // Confirm the highlighted item even when the pointer is over another row.
+    me-select-entry: "";
+    kb-accept-entry: "Control+j,Control+m,Return,KP_Enter,MousePrimary";
 }
 @theme "~/.config/rofi/zenwritten.rasi"
