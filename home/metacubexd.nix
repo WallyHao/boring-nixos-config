@@ -1,12 +1,13 @@
 { config, lib, pkgs, ... }:
 let
+  proxy = import ../config/proxy.nix;
   c = import ../config/base16.nix;
   manifest = pkgs.writeText "manifest.json" (builtins.toJSON {
     manifest_version = 3;
     name = "Boring MetaCubeXD";
     version = "1.0";
     content_scripts = [{
-      matches = [ "http://127.0.0.1/ui/*" ];
+      matches = [ "http://${proxy.host}/ui/*" ];
       run_at = "document_start";
       js = [ "settings.js" ];
     }];
@@ -43,7 +44,7 @@ in
   # Only the dedicated browser profile loads this extension. The public UI
   # directory contains no credentials. SOPS renders the script in tmpfs.
   sops.templates."metacubexd.js".content = ''
-    if (location.origin === "http://127.0.0.1:9090" && location.pathname.startsWith("/ui/")) {
+    if (location.origin === "${proxy.dashboard}" && location.pathname.startsWith("/ui/")) {
       const endpoint = {
         id: "boring",
         url: location.origin,
@@ -75,7 +76,7 @@ in
       ExecStartPre = [
         "${pkgs.coreutils}/bin/install -Dm600 ${manifest} %t/metacubexd/extension/manifest.json"
         "${pkgs.coreutils}/bin/install -m600 %t/secrets/rendered/metacubexd.js %t/metacubexd/extension/settings.js"
-        "${pkgs.curl}/bin/curl -sS --retry 10 --retry-connrefused --retry-delay 1 --max-time 2 -o /dev/null http://127.0.0.1:9090/ui/"
+        "${pkgs.curl}/bin/curl -sS --retry 10 --retry-connrefused --retry-delay 1 --max-time 2 -o /dev/null ${proxy.dashboard}/ui/"
       ];
       ExecStart = lib.concatStringsSep " " [
         "${pkgs.chromium}/bin/chromium"
@@ -83,7 +84,7 @@ in
         "--load-extension=%t/metacubexd/extension"
         "--no-first-run" "--no-default-browser-check" "--disable-background-networking"
         "--ozone-platform=wayland" "--force-dark-mode" "--lang=en-US"
-        "--app=http://127.0.0.1:9090/ui/"
+        "--app=${proxy.dashboard}/ui/"
       ];
     };
   };

@@ -1,5 +1,6 @@
 { config, lib, pkgs, ... }:
 let
+  proxy = import ../config/proxy.nix;
   extension = pkgs.callPackage ./dark-reader.nix { };
   colors = import ../config/base16.nix;
   rgb = hex: map (i: lib.fromHexString (builtins.substring i 2 hex)) [ 0 2 4 ];
@@ -37,8 +38,8 @@ in
     commandLineArgs = [
       "--load-extension=${extension},${config.xdg.configHome}/${themeDir}"
       # Keep the dashboard and LAN reachable before age unlock. No DIRECT fallback.
-      "--proxy-server=http://127.0.0.1:7890"
-      (lib.escapeShellArg "--proxy-bypass-list=<local>;localhost;*.localhost;*.local;*.home.arpa;127.0.0.0/8;10.0.0.0/8;172.16.0.0/12;192.168.0.0/16;169.254.0.0/16;[::1];fc00::/7;fe80::/10")
+      "--proxy-server=${proxy.chromium.url}"
+      (lib.escapeShellArg "--proxy-bypass-list=${proxy.chromium.bypass}")
       "--ozone-platform=wayland"
       "--force-dark-mode"
       "--gtk-version=3"

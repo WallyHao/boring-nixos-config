@@ -1,10 +1,11 @@
 { config, lib, pkgs, ... }:
 let
+  proxy = import ../config/proxy.nix;
   controller = config.sops.placeholder.mihomo-controller;
   shared = ''
-    mixed-port: 7890
+    mixed-port: ${toString proxy.mixedPort}
     allow-lan: false
-    external-controller: 127.0.0.1:9090
+    external-controller: ${proxy.controller}
     secret: "${controller}"
     tun:
       enable: false

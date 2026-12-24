@@ -1,7 +1,6 @@
 { pkgs }:
 let
-  proxy = "http://127.0.0.1:7890";
-  bypass = "localhost,127.0.0.1,::1";
+  inherit ((import ../config/proxy.nix).codex) url bypass;
 in
 pkgs.symlinkJoin {
   name = "codex-${pkgs.codex.version}";
@@ -9,8 +8,8 @@ pkgs.symlinkJoin {
   nativeBuildInputs = [ pkgs.makeWrapper ];
   postBuild = ''
     wrapProgram "$out/bin/codex" \
-      --set HTTPS_PROXY "${proxy}" --set https_proxy "${proxy}" \
-      --set HTTP_PROXY "${proxy}" --set http_proxy "${proxy}" \
+      --set HTTPS_PROXY "${url}" --set https_proxy "${url}" \
+      --set HTTP_PROXY "${url}" --set http_proxy "${url}" \
       --set NO_PROXY "${bypass}" --set no_proxy "${bypass}"
   '';
 }
