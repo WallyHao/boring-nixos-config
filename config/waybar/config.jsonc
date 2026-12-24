@@ -11,7 +11,7 @@
     "niri/workspaces"
   ],
   "clock": {
-    "format": "<span foreground=\"#bbbbbb\">❯</span> {:%H:%M}",
+    "format": "<span foreground=\"#@{base05}\">❯</span> {:%H:%M}",
     "interval": 60,
     "tooltip": false
   },

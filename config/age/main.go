@@ -20,9 +20,9 @@ const (
 	identity = "keys.txt.age"
 	group    = 4
 	reset    = "\033[0m"
-	gray     = "\033[38;2;153;149;149m"
-	orange   = "\033[38;2;227;173;139m"
-	teal     = "\033[38;2;132;178;181m"
+	gray     = "\033[38;2;@{rgb.base03}m"
+	orange   = "\033[38;2;@{rgb.base0A}m"
+	teal     = "\033[38;2;@{rgb.base0C}m"
 )
 
 var cancel = errors.New("Cancelled.")

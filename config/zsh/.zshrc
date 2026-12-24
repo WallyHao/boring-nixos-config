@@ -25,7 +25,7 @@ _boring_prompt() {
     parent=${(V)parent}
     parent=${parent//\%/%%}
   fi
-  PROMPT="%F{#999595}%${budget}<…<${parent}%F{11}%B%1~%<<%b%f %(?.%f.%F{9})%(!.#.❯)%f "
+  PROMPT="%F{#@{base03}}%${budget}<…<${parent}%F{11}%B%1~%<<%b%f %(?.%f.%F{9})%(!.#.❯)%f "
 }
 add-zsh-hook precmd _boring_prompt
 RPROMPT=''
@@ -35,7 +35,7 @@ export EDITOR=nvim
 export SOPS_AGE_KEY_FILE="$XDG_RUNTIME_DIR/age/keys.txt"
 export SOPS_EDITOR="nvim -n -i NONE -u NONE"
 export BAT_THEME='ansi'
-export EZA_COLORS="di=1;38;2;134;161;183:ln=37:ex=32:da=90:uu=37:gu=37"
+export EZA_COLORS="di=1;38;2;@{rgb.base0D}:ln=37:ex=32:da=90:uu=37:gu=37"
 unalias l ls la ll lt 2>/dev/null
 alias l='eza -T -L 1 --group-directories-first'
 alias ls='eza -T -L 1 --long --group-directories-first'
@@ -52,7 +52,7 @@ lt() {
 }
 
 [[ -o zle && -t 0 ]] || return
-export FZF_DEFAULT_OPTS='--height=45% --layout=reverse --border=sharp --info=inline --color=dark,fg:-1,bg:-1,fg+:#bbbbbb,bg+:#3d3839,hl:3,hl+:11,prompt:7,pointer:11,border:8'
+export FZF_DEFAULT_OPTS='--height=45% --layout=reverse --border=sharp --info=inline --color=dark,fg:-1,bg:-1,fg+:#@{base05},bg+:#@{base02},hl:3,hl+:11,prompt:7,pointer:11,border:8'
 export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
 export FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
 export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'

@@ -13,10 +13,10 @@ layout {
     focus-ring { off; }
     border {
         width 2
-        active-color "#BBBBBB"
-        inactive-color "#3D3839"
+        active-color "#@{upper.base05}"
+        inactive-color "#@{upper.base02}"
     }
-    background-color "#191919"
+    background-color "#@{base00}"
     shadow { off; }
 }
 animations {

@@ -64,17 +64,17 @@ GROUPS = {
 }
 
 STYLE = b"""
-* { font-family: "Maple Mono NF CN"; font-size: 22px; }
-entry:focus { outline: none; border-color: transparent; box-shadow: inset 0 0 0 2px #84b2b5; }
-window { background: #191919; color: #bbbbbb; }
-label { color: #bbbbbb; }
+* { font-family: "@{fontFamily}"; font-size: @{fontPixels}px; }
+entry:focus { outline: none; border-color: transparent; box-shadow: inset 0 0 0 2px #@{base0C}; }
+window { background: #@{base00}; color: #@{base05}; }
+label { color: #@{base05}; }
 #title { font-weight: bold; color: #e0dcd9; }
-#section { color: #e3ad8b; font-weight: bold; }
-#hint { color: #999595; }
-#key { background: #2b2929; color: #ded9d6; border-radius: 6px;
+#section { color: #@{base0A}; font-weight: bold; }
+#hint { color: #@{base03}; }
+#key { background: #2b2929; color: #@{base07}; border-radius: 6px;
        padding: 3px 9px; box-shadow: inset 0 -2px #433e3d; }
 #mod { color: #92babb; }
-entry { background: #242323; color: #ded9d6; border-radius: 10px; }
+entry { background: #@{base01}; color: #@{base07}; border-radius: 10px; }
 separator { background: #353232; min-height: 1px; }
 """
 

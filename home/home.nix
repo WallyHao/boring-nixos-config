@@ -1,4 +1,7 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
+let
+  render = import ../config/render.nix lib;
+in
 {
   imports = [
     ./packages.nix
@@ -23,7 +26,7 @@
   # Foot's server can outlive a system switch and pass stale colors to new shells.
   home.file.".zshrc".text = ''
     export NEWT_COLORS="${import ../config/newt.nix}"
-  '' + builtins.readFile ../config/zsh/.zshrc;
+  '' + render ../config/zsh/.zshrc;
   xdg.configFile."zsh/autosuggestions.zsh".source =
     "${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh";
   xdg.configFile."zsh/highlighting.zsh".source =
@@ -38,8 +41,9 @@
     Addon=rime
     Configurable=True
   '';
-  xdg.dataFile."fcitx5/themes/zenwritten".source = ../config/fcitx5/themes/zenwritten;
+  xdg.dataFile."fcitx5/themes/zenwritten".source = pkgs.writeTextDir "theme.conf"
+    (render ../config/fcitx5/themes/zenwritten/theme.conf);
   xdg.dataFile."fcitx5/rime/default.custom.yaml".source = ../config/rime/default.custom.yaml;
   xdg.dataFile."fcitx5/rime/rime_ice.custom.yaml".source = ../config/rime/rime_ice.custom.yaml;
-  xdg.configFile."nvim/init.lua".source = ../config/nvim/init.lua;
+  xdg.configFile."nvim/init.lua".text = render ../config/nvim/init.lua;
 }

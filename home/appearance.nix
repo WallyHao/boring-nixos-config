@@ -1,21 +1,23 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 let
-  font = "Maple Mono NF CN";
-  size = 16.5;
+  theme = import ../config/theme.nix;
+  render = import ../config/render.nix lib;
+  font = theme.font.family;
+  size = theme.font.points;
   graphite = pkgs.graphite-gtk-theme.override {
     themeVariants = [ "default" ];
     colorVariants = [ "dark" ];
     tweaks = [ "rimless" ];
   };
   # Nautilus uses distinct root classes for its browser and portal dialogs.
-  filesCss = builtins.readFile ../config/gtk/files.css;
+  filesCss = render ../config/gtk/files.css;
   chooserCss = builtins.replaceStrings [ ".nautilus-window" ] [ ".nautilus-file-chooser" ] filesCss;
   qtSettings = {
     Appearance = {
       style = "Fusion";
       icon_theme = "Adwaita";
       custom_palette = true;
-      color_scheme_path = "${../config/qt/zenwritten.conf}";
+      color_scheme_path = "${pkgs.writeText "zenwritten.conf" (render ../config/qt/zenwritten.conf)}";
     };
     Fonts = {
       general = ''"${font},${toString size}"'';

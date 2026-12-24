@@ -1,4 +1,7 @@
 { config, pkgs, ... }:
+let
+  inherit (import ../config/theme.nix) fontDescription;
+in
 {
   environment.sessionVariables.GLFW_IM_MODULE = "ibus";
   systemd.user.services.fcitx5 = {
@@ -29,8 +32,8 @@
           DarkTheme = "zenwritten";
           UseDarkTheme = false;
           UseAccentColor = false;
-          Font = "Maple Mono NF CN 16.5";
-          MenuFont = "Maple Mono NF CN 16.5";
+          Font = fontDescription;
+          MenuFont = fontDescription;
           VerticalCandidateList = false;
         };
         inputMethod = {

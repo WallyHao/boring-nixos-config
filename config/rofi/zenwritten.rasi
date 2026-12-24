@@ -1,7 +1,7 @@
 * {
-    font: "Maple Mono NF CN 16.5";
+    font: "@{fontDescription}";
     background-color: transparent;
-    text-color: #bbbbbb;
+    text-color: #@{base05};
     border: 0px;
     padding: 0px;
     margin: 0px;
@@ -16,8 +16,8 @@ window {
 horibox {
     orientation: horizontal;
     children: [prompt, entry, listview];
-    background-color: #191919;
-    border: 2px; border-color: #bbbbbb;
+    background-color: #@{base00};
+    border: 2px; border-color: #@{base05};
     border-radius: 12px;
     padding: 2px 8px;
 }
@@ -28,7 +28,7 @@ prompt {
 entry {
     expand: false; width: 18ch;
     vertical-align: 0.5;
-    placeholder: "Search…"; placeholder-color: #999595;
+    placeholder: "Search…"; placeholder-color: #@{base03};
 }
 listview {
     layout: horizontal; lines: 100; scrollbar: false;
@@ -42,4 +42,4 @@ element-text {
     margin: -1px 0px; vertical-align: 0.5;
     text-color: inherit; highlight: none;
 }
-element selected { background-color: #393939; text-color: #e3ad8b; }
+element selected { background-color: #@{selection}; text-color: #@{base0A}; }

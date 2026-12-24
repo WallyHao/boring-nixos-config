@@ -14,26 +14,26 @@ from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 SINK = "@DEFAULT_AUDIO_SINK@"
 DND = "do-not-disturb"
 STYLE = b"""
-* { font-family: "Maple Mono NF CN"; font-size: 22px; color: #bbbbbb; }
-window, viewport, list { background: #191919; }
-#title { color: #ded9d6; font-weight: bold; }
-#heading { color: #e3ad8b; }
-#value { color: #84b2b5; }
-#hint { color: #999595; }
-#error { color: #de7983; }
-separator { background: #3d3839; min-height: 1px; }
-button, entry { background: #191919; border: 1px solid #3d3839;
+* { font-family: "@{fontFamily}"; font-size: @{fontPixels}px; color: #@{base05}; }
+window, viewport, list { background: #@{base00}; }
+#title { color: #@{base07}; font-weight: bold; }
+#heading { color: #@{base0A}; }
+#value { color: #@{base0C}; }
+#hint { color: #@{base03}; }
+#error { color: #@{base08}; }
+separator { background: #@{base02}; min-height: 1px; }
+button, entry { background: #@{base00}; border: 1px solid #@{base02};
                 border-radius: 10px; padding: 4px 14px; box-shadow: none; }
-button:hover, row:hover, row:selected { background: #3d3839; }
-button:focus, entry:focus { border-color: #e3ad8b; }
+button:hover, row:hover, row:selected { background: #@{base02}; }
+button:focus, entry:focus { border-color: #@{base0A}; }
 row { padding: 7px; border-radius: 8px; }
 scale trough, scale highlight { border: none; box-shadow: none; min-height: 6px; border-radius: 6px; }
-scale trough { background: #3d3839; }
-scale highlight { background: #84b2b5; }
-scale slider { background: #ded9d6; box-shadow: none; }
-scale:focus slider { background: #e3ad8b; }
-scale:disabled slider { background: #999595; }
-label:disabled, #value:disabled { color: #999595; }
+scale trough { background: #@{base02}; }
+scale highlight { background: #@{base0C}; }
+scale slider { background: #@{base07}; box-shadow: none; }
+scale:focus slider { background: #@{base0A}; }
+scale:disabled slider { background: #@{base03}; }
+label:disabled, #value:disabled { color: #@{base03}; }
 """
 
 

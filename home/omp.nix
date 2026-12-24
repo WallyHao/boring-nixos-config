@@ -1,6 +1,6 @@
 { pkgs, ... }:
 let
-  palette = builtins.mapAttrs (_: value: "#" + value) (import ../config/base16.nix);
+  inherit (import ../config/theme.nix) palette ansi;
   theme = with palette; {
     name = "boring";
     colors = {
@@ -79,10 +79,7 @@ let
       foreground = base05;
       chrome = base00;
       widget = base01;
-      ansi = [
-        base00 base08 base0B base09 base0D base0E base0C base05
-        base03 base08 base0B base0A base0D base0E base0C base07
-      ];
+      inherit ansi;
     };
   };
 in

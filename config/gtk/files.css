@@ -9,26 +9,26 @@
 .nautilus-window .nautilus-network-view,
 .nautilus-window .nautilus-network-view columnview.view,
 .nautilus-window tabview stack statuspage {
-  background-color: #191919;
-  color: #bbbbbb;
+  background-color: #@{base00};
+  color: #@{base05};
 }
 
 .nautilus-window .sidebar-pane toolbarview > scrolledwindow,
 .nautilus-window .sidebar-pane toolbarview > placessidebar > scrolledwindow,
 .nautilus-window .sidebar-pane listview.view.navigation-sidebar {
-  background-color: #242323;
-  color: #bbbbbb;
+  background-color: #@{base01};
+  color: #@{base05};
 }
 .nautilus-window .sidebar-pane .navigation-sidebar > row {
-  color: #bbbbbb;
+  color: #@{base05};
 }
 .nautilus-window .sidebar-pane .navigation-sidebar > row:hover {
   background-color: #33302f;
-  color: #ded9d6;
+  color: #@{base07};
 }
 .nautilus-window .sidebar-pane .navigation-sidebar > row:selected {
-  background-color: #3d3839;
-  color: #e3ad8b;
+  background-color: #@{base02};
+  color: #@{base0A};
 }
 .nautilus-window .sidebar-pane .navigation-sidebar > row:disabled,
 .nautilus-window .sidebar-pane .navigation-sidebar .dim-label {

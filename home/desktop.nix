@@ -5,7 +5,8 @@
   ...
 }:
 let
-  colors = import ../config/base16.nix;
+  inherit (import ../config/theme.nix) colors;
+  render = import ../config/render.nix lib;
   files = [
     "niri/config.kdl"
     "waybar/config.jsonc"
@@ -19,7 +20,7 @@ let
     "btop/themes/zenwritten.theme"
   ];
   lockImage = pkgs.runCommand "boring-lock.png" { } ''
-    ${pkgs.librsvg}/bin/rsvg-convert ${../config/swaylock/lock.svg} -o "$out"
+    ${pkgs.librsvg}/bin/rsvg-convert ${pkgs.writeText "lock.svg" (render ../config/swaylock/lock.svg)} -o "$out"
   '';
   session = command: {
     Unit = {
@@ -39,9 +40,9 @@ let
 in
 {
   xdg.configFile = lib.genAttrs files (name: {
-    source = ../config + "/${name}";
+    text = render (../config + "/${name}");
   }) // {
-    "foot/foot.ini".text = builtins.readFile ../config/foot/foot.ini + ''
+    "foot/foot.ini".text = render ../config/foot/foot.ini + ''
       [colors-dark]
       background=${colors.base00}
       foreground=${colors.base05}
@@ -54,17 +55,17 @@ in
       regular6=${colors.base0C}
       regular7=${colors.base05}
       bright0=${colors.base02}
-      bright1=e8838f
-      bright2=a2b891
+      bright1=${colors.brightRed}
+      bright2=${colors.brightGreen}
       bright3=${colors.base0A}
-      bright4=98b1c4
-      bright5=cca1bf
-      bright6=96bfc0
+      bright4=${colors.brightBlue}
+      bright5=${colors.brightMagenta}
+      bright6=${colors.brightCyan}
       bright7=${colors.base07}
       selection-background=${colors.base02}
       selection-foreground=${colors.base07}
     '';
-    "swaylock/config".text = builtins.readFile ../config/swaylock/config + "image=${lockImage}\n";
+    "swaylock/config".text = render ../config/swaylock/config + "image=${lockImage}\n";
   };
   xdg.mimeApps.defaultApplications."inode/directory" = "org.gnome.Nautilus.desktop";
   xdg.userDirs = {

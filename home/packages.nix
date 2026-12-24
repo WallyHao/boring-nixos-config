@@ -1,7 +1,11 @@
-{ pkgs, ... }: {
+{ pkgs, ... }:
+let
+  panel = pkgs.callPackage ./gtk-panel.nix { };
+in
+{
   home.packages = with pkgs; [
-    (pkgs.callPackage ./shortcuts.nix { })
-    (pkgs.callPackage ./quick-settings.nix { })
+    (panel { name = "boring-shortcuts"; source = ../config/shortcuts/shortcuts.py; })
+    (panel { name = "boring-quick-settings"; source = ../config/quick-settings/panel.py; })
     imv
     mpv
     age

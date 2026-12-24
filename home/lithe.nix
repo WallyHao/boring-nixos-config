@@ -1,10 +1,6 @@
 { pkgs, lib, ... }:
 let
-  palette = builtins.mapAttrs (_: value: "#" + value) (import ../config/base16.nix);
-  ansi = with palette; [
-    base00 base08 base0B base09 base0D base0E base0C base05
-    base03 base08 base0B base0A base0D base0E base0C base07
-  ];
+  inherit (import ../config/theme.nix) palette ansi font;
   theme = with palette; {
     version = 1;
     id = "boring";
@@ -96,7 +92,7 @@ let
   defaults = pkgs.writeText "lithe-settings.json" (builtins.toJSON {
     theme = "dark";
     themeConfig.darkTheme = "custom:boring";
-    fonts = [ { family = "Maple Mono NF CN"; scopes = [ "editor" "terminal" "output" ]; } ];
+    fonts = [ { family = font.family; scopes = [ "editor" "terminal" "output" ]; } ];
   });
 in
 {

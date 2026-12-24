@@ -1,7 +1,8 @@
 { config, lib, pkgs, ... }:
 let
   proxy = import ../config/proxy.nix;
-  c = import ../config/base16.nix;
+  theme = import ../config/theme.nix;
+  c = theme.colors;
   manifest = pkgs.writeText "manifest.json" (builtins.toJSON {
     manifest_version = 3;
     name = "Boring MetaCubeXD";
@@ -16,7 +17,7 @@ let
     :root, [data-theme] {
       --color-base-100: #${c.base00} !important;
       --color-base-200: #${c.base01} !important;
-      --color-base-300: #393939 !important;
+      --color-base-300: #${c.selection} !important;
       --color-base-content: #${c.base05} !important;
       --color-primary: #${c.base0A} !important;
       --color-primary-content: #${c.base00} !important;
@@ -32,10 +33,10 @@ let
       --radius-field: 8px !important;
     }
     body, button, input, select, textarea {
-      font-family: "Maple Mono NF CN", monospace !important;
+      font-family: "${theme.font.family}", monospace !important;
     }
     .menu-active, .tab-active, [aria-current="page"] {
-      background: #393939 !important;
+      background: #${c.selection} !important;
       color: #${c.base0A} !important;
     }
   '';

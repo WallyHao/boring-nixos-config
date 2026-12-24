@@ -5,13 +5,15 @@
     noto-fonts-cjk-sans
     noto-fonts-color-emoji
   ];
-  fonts.fontconfig.defaultFonts = {
+  fonts.fontconfig.defaultFonts = let
+    family = (import ../config/theme.nix).font.family;
+  in {
     sansSerif = [
-      "Maple Mono NF CN"
+      family
       "Noto Sans CJK SC"
     ];
     monospace = [
-      "Maple Mono NF CN"
+      family
       "Noto Sans CJK SC"
     ];
     emoji = [ "Noto Color Emoji" ];
