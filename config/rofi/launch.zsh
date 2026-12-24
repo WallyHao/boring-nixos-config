@@ -34,4 +34,7 @@ fi
 if [[ $name == metacubexd ]]; then
     exec systemctl --user start --no-block metacubexd.service
 fi
+if [[ $name == omp ]]; then
+    exec footclient -- "${args[@]}"
+fi
 exec -- "${args[@]}"

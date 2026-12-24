@@ -10,6 +10,7 @@
     cliphist
     git
     gh
+    omp
     ripgrep
     fd
     fzf

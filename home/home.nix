@@ -2,6 +2,7 @@
 {
   imports = [
     ./packages.nix
+    ./omp.nix
     ./mihomo.nix
     ./appearance.nix
     ./chromium.nix

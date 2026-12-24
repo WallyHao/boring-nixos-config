@@ -27,6 +27,7 @@ def launch(command: str) -> None:
 
 machine.fail(user + "'command -v keepassxc'")
 machine.fail(user + "'command -v clashtui'")
+machine.succeed(user + "'command -v steam && omp --version'")
 machine.succeed(user + "'command -v mihomo && test -f ~/.config/systemd/user/metacubexd.service'")
 machine.succeed(user + "'command -v age && command -v sops && test ! -e /run/user/1000/age/keys.txt'")
 machine.succeed(user + "'test \"$GH_CONFIG_DIR\" = /run/user/1000/gh && test ! -e /run/user/1000/gh/hosts.yml'")
