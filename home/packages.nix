@@ -11,6 +11,7 @@
     git
     gh
     omp
+    (pkgs.callPackage ./codex.nix { })
     ripgrep
     fd
     fzf
