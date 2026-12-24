@@ -3,7 +3,20 @@ lib:
 let
   inherit (import ./theme.nix) colors font fontDescription;
   rgb = hex: map (i: lib.fromHexString (builtins.substring i 2 hex)) [ 0 2 4 ];
+  bind = import ./keys.nix;
+  keyNames = {
+    Mod = "Win";
+    Return = "Enter";
+    Slash = "/";
+    Page_Up = "PgUp";
+    Page_Down = "PgDn";
+  };
+  describe = separator: chord:
+    lib.concatMapStringsSep separator (key: keyNames.${key} or key) (lib.splitString "+" chord);
   values = colors // {
+    inherit bind;
+    label = builtins.mapAttrs (_: describe " ") bind;
+    unlockHint = describe " + " bind.unlock;
     inherit fontDescription;
     fontFamily = font.family;
     fontPixels = toString font.pixels;

@@ -45,17 +45,17 @@ window-rule {
 }
 
 binds {
-    Mod+U repeat=false { spawn "systemctl" "--user" "start" "--no-block" "age-unlock.service"; }
-    Mod+T repeat=false { spawn "boring-quick-settings"; }
-    Mod+Return { spawn "footclient"; }
-    Mod+D { spawn-sh "zsh -f ~/.config/rofi/launch.zsh"; }
-    Mod+E repeat=false { spawn "nautilus" "--new-window"; }
-    Mod+B repeat=false { spawn "chromium"; }
-    Mod+P repeat=false { spawn "systemctl" "--user" "start" "--no-block" "metacubexd.service"; }
-    Mod+Shift+Slash repeat=false { spawn "boring-shortcuts"; }
+    @{bind.unlock} repeat=false { spawn "systemctl" "--user" "start" "--no-block" "age-unlock.service"; }
+    @{bind.quickSettings} repeat=false { spawn "boring-quick-settings"; }
+    @{bind.terminal} { spawn "footclient"; }
+    @{bind.launcher} { spawn-sh "zsh -f ~/.config/rofi/launch.zsh"; }
+    @{bind.files} repeat=false { spawn "nautilus" "--new-window"; }
+    @{bind.browser} repeat=false { spawn "chromium"; }
+    @{bind.dashboard} repeat=false { spawn "systemctl" "--user" "start" "--no-block" "metacubexd.service"; }
+    @{bind.shortcuts} repeat=false { spawn "boring-shortcuts"; }
 
-    Mod+Tab repeat=false { toggle-overview; }
-    Mod+Q repeat=false { close-window; }
+    @{bind.overview} repeat=false { toggle-overview; }
+    @{bind.close} repeat=false { close-window; }
 
     // Focus
     Mod+Left  { focus-column-left; }
@@ -84,22 +84,22 @@ binds {
     // Layout
     Mod+BracketLeft  { consume-or-expel-window-left; }
     Mod+BracketRight { consume-or-expel-window-right; }
-    Mod+R { switch-preset-column-width; }
-    Mod+Shift+R { switch-preset-column-width-back; }
-    Mod+F { maximize-column; }
-    Mod+Shift+F { fullscreen-window; }
-    Mod+M { maximize-window-to-edges; }
-    Mod+C { center-column; }
-    Mod+Shift+C { center-visible-columns; }
+    @{bind.nextWidth} { switch-preset-column-width; }
+    @{bind.previousWidth} { switch-preset-column-width-back; }
+    @{bind.maximizeColumn} { maximize-column; }
+    @{bind.fullscreen} { fullscreen-window; }
+    @{bind.maximizeWindow} { maximize-window-to-edges; }
+    @{bind.centerColumn} { center-column; }
+    @{bind.centerVisible} { center-visible-columns; }
     Mod+Minus { set-column-width "-10%"; }
     Mod+Equal { set-column-width "+10%"; }
     Mod+Shift+Minus { set-window-height "-10%"; }
     Mod+Shift+Equal { set-window-height "+10%"; }
 
     // Workspaces
-    Mod+Page_Down      { focus-workspace-down; }
-    Mod+Page_Up        { focus-workspace-up; }
-    Mod+I              { focus-workspace-up; }
+    @{bind.nextWorkspace}      { focus-workspace-down; }
+    @{bind.previousWorkspace}        { focus-workspace-up; }
+    @{bind.previousAlternate}              { focus-workspace-up; }
     Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
     Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }
     Mod+Ctrl+U         { move-column-to-workspace-down; }
@@ -134,11 +134,11 @@ binds {
     Mod+Shift+WheelScrollDown cooldown-ms=150 { focus-column-right; }
 
     // Screenshots and session
-    Mod+S repeat=false { screenshot-screen; }
-    Mod+Shift+S repeat=false { screenshot; }
-    Mod+Alt+L repeat=false { spawn "swaylock"; }
-    Mod+Shift+P { power-off-monitors; }
-    Mod+Shift+E { quit; }
+    @{bind.screenshot} repeat=false { screenshot-screen; }
+    @{bind.selectArea} repeat=false { screenshot; }
+    @{bind.lock} repeat=false { spawn "swaylock"; }
+    @{bind.displaysOff} { power-off-monitors; }
+    @{bind.logout} { quit; }
 
     // Hardware keys
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
