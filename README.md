@@ -67,7 +67,8 @@ __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia %command%
 | :--- | :--- |
 | Chromium | 外网走 `127.0.0.1:7890`，代理不可用时外网访问失败。回环、私网和链路本地 IP、单段主机名及本地域名直连。 |
 | Codex CLI | 启动时设置 HTTP 和 HTTPS 代理，排除本机回环地址。子进程可能继承这些变量。 |
-| Steam、Oh My Pi、其他终端程序 | 默认不设置代理。没有全局代理、DNS 覆盖或 TUN。 |
+| Steam、steam-run | 使用 Mihomo 访问社区和商店。支持 `no_proxy` 的客户端直连本机、`steamcontent.com` 和 `steamserver.net`。游戏可能继承这些变量。 |
+| Oh My Pi、其他终端程序 | 默认不设置代理。没有全局代理、DNS 覆盖或 TUN。 |
 
 Chromium 按地址栏中的主机名判断绕过规则，包含 `.localhost`、`.local` 和 `.home.arpa`。普通域名即使解析到内网地址，也可能先交给代理。
 
@@ -114,7 +115,7 @@ gh api user --jq .login
 | --- | --- | --- |
 | 基础配色 | [base16.nix](config/base16.nix) | 16 个不带 `#` 的色值。桌面、终端、编辑器和浏览器共用。 |
 | 字体与补充色 | [theme.nix](config/theme.nix) | `font.family`、`font.points`、`font.pixels` 分开设置。保留 Foot 的亮色和启动器、工作区的灰色选中背景。 |
-| 代理 | [proxy.nix](config/proxy.nix) | Mihomo 监听端口、面板地址、Chromium 与 Codex 各自的绕过规则。其他终端程序不设置全局代理。 |
+| 代理 | [proxy.nix](config/proxy.nix) | Mihomo 监听端口、面板地址、Chromium、Codex 与 Steam 各自的绕过规则。 |
 | 单项快捷键 | [keys.nix](config/keys.nix) | niri、快捷键面板和顶栏解锁提示共用。比如修改 `unlock` 会同时更新这三处。 |
 | 快捷键动作与组合 | [config.kdl](config/niri/config.kdl) · [shortcuts.py](config/shortcuts/shortcuts.py) | 直接查看或修改原始命令。方向、数字、滚轮及硬件键以成组方式展示，改动时同步检查面板文字。 |
 
@@ -207,9 +208,11 @@ Home Manager 在家目录下创建 Documents、Downloads、Pictures 和 Workspac
 ## 构建与验证
 
 ```sh
-nix build .#nixosConfigurations.boring.config.system.build.toplevel
+nix build --no-link --print-out-paths .#nixosConfigurations.boring.config.system.build.toplevel
 nix flake check
 ```
+
+日常构建直接打印 Nix Store 路径，避免在仓库根目录生成 `result`。需要保留构建结果时，可将 `--no-link` 换成 `--out-link "$HOME/.cache/boring-system"`。USB 安装和更新脚本会在临时目录创建链接，退出时自动清理。
 
 便携配置测试检查微码、显卡与网卡驱动、渲染设备选择规则和移动盘挂载。账户测试验证改密和重启持久化。桌面测试通过虚拟机内的 Weston 提供嵌套显示，检查 greetd、niri、用户服务、foot、Rofi 和锁屏。Weston 只用于测试。虚拟机不覆盖物理显卡、固件引导、无线网络、真实密码库或合盖唤醒。
 
