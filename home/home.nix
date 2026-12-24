@@ -3,6 +3,7 @@
   imports = [
     ./packages.nix
     ./omp.nix
+    ./lithe.nix
     ./mihomo.nix
     ./appearance.nix
     ./chromium.nix
