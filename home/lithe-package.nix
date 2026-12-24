@@ -1,4 +1,4 @@
-{ stdenv, fetchurl, autoPatchelfHook, libxcb, xcb-util-cursor, libxcursor, cairo, fontconfig, pango, glib, harfbuzz, freetype, vulkan-loader }:
+{ stdenv, fetchurl, autoPatchelfHook, makeWrapper, libxcb, xcb-util-cursor, libxcursor, cairo, fontconfig, pango, glib, harfbuzz, freetype, vulkan-loader }:
 stdenv.mkDerivation (final: {
   pname = "lithe";
   version = "0.8.39";
@@ -7,7 +7,7 @@ stdenv.mkDerivation (final: {
     hash = "sha256-kBeU0hEcnhy51w6h6aXNvvaVLG414YycwW+RCwPIFmw=";
   };
 
-  nativeBuildInputs = [ autoPatchelfHook ];
+  nativeBuildInputs = [ autoPatchelfHook makeWrapper ];
   buildInputs = [ stdenv.cc.cc.lib ];
   # Viva loads the display, font and rendering libraries at runtime.
   runtimeDependencies = [ libxcb xcb-util-cursor libxcursor cairo fontconfig.lib pango.out glib.out harfbuzz freetype vulkan-loader ];
@@ -15,6 +15,9 @@ stdenv.mkDerivation (final: {
   installPhase = ''
     runHook preInstall
     sh install.sh --prefix "$out"
+    # At 1.5x the 900x600 minimum fits the 980px work area with room to spare.
+    # Upstream --cli detaches GUI launches and keeps theme/help commands synchronous.
+    wrapProgram "$out/bin/lithe" --set-default VIVA_SCALE 1.5 --add-flags --cli
     runHook postInstall
   '';
 
