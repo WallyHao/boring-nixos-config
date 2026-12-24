@@ -1,20 +1,16 @@
-# Boring identity backup
+# 恢复 Boring 的 age 私钥
 
-This directory contains the passphrase-encrypted age identity in
-`master.age` and its public recipient in `recipient.txt`. The encrypted
-credentials are in [secrets](../secrets/). Anyone can download these files
-and try passphrases offline. Keep the passphrase private.
+`master.age` 是用口令加密的私钥，`recipient.txt` 是对应的公钥。它们与 [SOPS 密文](../secrets/)一起公开。任何人都能下载副本并离线尝试口令，请妥善保管口令。
 
-## Restore to a fresh Boring account
+## 在新账户上恢复
 
-Use a trusted checkout. If needed, clone it first.
+已有可信工作副本时跳过克隆步骤。
 
 ```sh
 git clone https://github.com/WallyHao/boring-nixos-config.git ~/Workspace/boring-nixos-config
 ```
 
-Run the following as the Boring desktop user. It stops if either local
-file already exists.
+以 Boring 桌面用户身份执行以下命令。目标文件已经存在时，脚本会停止，避免覆盖本地密钥。
 
 ```sh
 (
@@ -32,15 +28,15 @@ file already exists.
 )
 ```
 
-Enter the age passphrase in the local prompt. After unlocking, check the
-configuration without printing secret values.
+在本机弹窗输入口令。解锁后执行以下命令，退出状态为零表示解密成功，明文不会输出到屏幕。
 
 ```sh
 cd ~/Workspace/boring-nixos-config
 SOPS_AGE_KEY_FILE="$XDG_RUNTIME_DIR/age/keys.txt" sops decrypt secrets/services.yaml >/dev/null
 ```
 
-Keep an independent offline backup. Never commit a plaintext key, a passphrase or recovery codes.
-The backup is a snapshot. After a passphrase change, update the encrypted
-copy deliberately. Older commits can still be unlocked with older passphrases.
-If the key is compromised, rotate the identity and affected credentials.
+## 维护备份
+
+另存一份离线备份。不要提交明文私钥、口令或恢复码。更换本地口令后，需要单独更新仓库中的加密副本。旧提交仍可用旧口令解锁。若私钥泄露，请轮换私钥和受影响的凭据。
+
+[返回使用指南](../README.md)
