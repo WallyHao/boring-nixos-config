@@ -6,7 +6,7 @@
 
 NixOS Flakes　·　Home Manager　·　niri　·　Zenwritten
 
-[日常使用](#日常使用) · [开发与游戏](#开发与游戏) · [网络代理](#网络代理) · [密钥管理](#密钥管理) · [更新系统](#更新系统) · [恢复私钥](identities/README.md)
+[日常使用](#日常使用) · [开发与游戏](#开发与游戏) · [网络代理](#网络代理) · [密钥管理](#密钥管理) · [公共配置](#公共配置) · [更新系统](#更新系统) · [恢复私钥](identities/README.md)
 
 </div>
 
@@ -107,6 +107,26 @@ gh api user --jq .login
 ```
 
 只重启服务会重新读取当前系统代的密文。修改文件后先应用配置。SOPS 编辑器禁用了交换文件、备份和持久化撤销。不要将明文凭据放进 Git、命令参数、剪贴板历史或截图。
+
+## 公共配置
+
+| 想调整的内容 | 修改位置 | 生效范围 |
+| --- | --- | --- |
+| 基础配色 | [base16.nix](config/base16.nix) | 16 个不带 `#` 的色值。桌面、终端、编辑器和浏览器共用。 |
+| 字体与补充色 | [theme.nix](config/theme.nix) | `font.family`、`font.points`、`font.pixels` 分开设置。保留 Foot 的亮色和启动器、工作区的灰色选中背景。 |
+| 代理 | [proxy.nix](config/proxy.nix) | Mihomo 监听端口、面板地址、Chromium 与 Codex 各自的绕过规则。其他终端程序不设置全局代理。 |
+| 单项快捷键 | [keys.nix](config/keys.nix) | niri、快捷键面板和顶栏解锁提示共用。比如修改 `unlock` 会同时更新这三处。 |
+| 快捷键动作与组合 | [config.kdl](config/niri/config.kdl) · [shortcuts.py](config/shortcuts/shortcuts.py) | 直接查看或修改原始命令。方向、数字、滚轮及硬件键以成组方式展示，改动时同步检查面板文字。 |
+
+[渲染规则](config/render.nix)在 Nix 构建阶段替换模板中的标记。例如 `#@{base00}` 生成背景色，`@{bind.terminal}` 生成 niri 按键，`@{label.terminal}` 生成面板文字。应用读取生成后的原生文件，无需额外的运行时命令或 Shell 别名。修改后按下节应用配置，运行中的应用可能需要重启。
+
+在 Boring 上可直接查看当前生效的配置：
+
+```sh
+cat ~/.config/niri/config.kdl
+cat ~/.config/waybar/style.css
+cat ~/.config/foot/foot.ini
+```
 
 ## 更新系统
 
