@@ -1,0 +1,8 @@
+configuration {
+    modes: [run];
+    show-icons: false;
+    disable-history: false;
+    max-history-size: 50;
+    display-run: "❯";
+}
+@theme "~/.config/rofi/zenwritten.rasi"

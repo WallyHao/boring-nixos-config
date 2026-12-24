@@ -1,0 +1,41 @@
+{
+  "position": "top",
+  "layer": "top",
+  "height": 36,
+  "margin-top": 6,
+  "margin-left": 14,
+  "margin-right": 14,
+  "exclusive": true,
+  "modules-left": [
+    "custom/fairy",
+    "niri/workspaces"
+  ],
+  "clock": {
+    "format": "<span foreground=\"#bbbbbb\">❯</span> {:%H:%M}",
+    "interval": 60,
+    "tooltip": false
+  },
+  "clock#date": {
+    "format": "{:%m-%d}",
+    "interval": 60,
+    "tooltip": false
+  },
+  "clock#day": {
+    "format": "{:%a}",
+    "interval": 60,
+    "tooltip": false
+  },
+  "niri/workspaces": {
+    "format": "{index}",
+    "on-click": "activate"
+  },
+  "modules-right": [
+    "clock#date",
+    "clock#day",
+    "clock"
+  ],
+  "custom/fairy": {
+    "format": "ଘ(੭ˊ꒳ˋ)੭✧",
+    "tooltip": false
+  }
+}

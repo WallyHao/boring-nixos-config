@@ -1,0 +1,53 @@
+set timeout 20
+log_user 0
+proc fail {msg} {
+    puts stderr $msg
+    exit 1
+}
+spawn /run/current-system/sw/bin/login wallyhao
+expect {
+    "Password:" {}
+    timeout {fail "Missing login prompt"}
+    eof {fail "Login exited early"}
+}
+set old "VM-only-A1!boring"
+set new "Cedar_7!violet.48"
+set action [lindex $argv 0]
+if {$action eq "new"} { send -- "$new\r" } else { send -- "$old\r" }
+expect {
+    "Login incorrect" {
+        if {$action eq "reject"} {exit 0}
+        fail "Login rejected"
+    }
+    "BORING-PROMPT" {
+        if {$action eq "reject"} {fail "Old password still accepted"}
+    }
+    timeout {fail "Missing login result"}
+    eof {fail "No shell"}
+}
+send -- "id -un\r"
+expect {
+    -re {\r\nwallyhao\r\n} {}
+    timeout {fail "Wrong account"}
+    eof {fail "Shell closed early"}
+}
+if {$action eq "change"} {
+    send -- "LC_ALL=C passwd\r"
+    foreach {prompt value} [list "Current password:" $old "New password:" $new "Retype new password:" $new] {
+        expect {
+            -exact $prompt {send -- "$value\r"}
+            timeout {fail "Missing prompt: $prompt"}
+            eof {fail "passwd exited early"}
+        }
+    }
+    expect {
+        "password updated successfully" {}
+        timeout {fail "passwd did not succeed"}
+        eof {fail "passwd failed"}
+    }
+}
+send -- "exit\r"
+expect {
+    eof {}
+    timeout {fail "Shell did not exit"}
+}

@@ -1,0 +1,36 @@
+/* Only recolor Nautilus surfaces. Graphite owns borders and geometry. */
+.nautilus-window.background,
+.nautilus-window .sidebar-pane,
+.nautilus-window .content-pane,
+.nautilus-window .nautilus-grid-view,
+.nautilus-window .nautilus-grid-view .view,
+.nautilus-window .nautilus-list-view,
+.nautilus-window .nautilus-list-view columnview.view,
+.nautilus-window .nautilus-network-view,
+.nautilus-window .nautilus-network-view columnview.view,
+.nautilus-window tabview stack statuspage {
+  background-color: #191919;
+  color: #bbbbbb;
+}
+
+.nautilus-window .sidebar-pane toolbarview > scrolledwindow,
+.nautilus-window .sidebar-pane toolbarview > placessidebar > scrolledwindow,
+.nautilus-window .sidebar-pane listview.view.navigation-sidebar {
+  background-color: #242323;
+  color: #bbbbbb;
+}
+.nautilus-window .sidebar-pane .navigation-sidebar > row {
+  color: #bbbbbb;
+}
+.nautilus-window .sidebar-pane .navigation-sidebar > row:hover {
+  background-color: #33302f;
+  color: #ded9d6;
+}
+.nautilus-window .sidebar-pane .navigation-sidebar > row:selected {
+  background-color: #3d3839;
+  color: #e3ad8b;
+}
+.nautilus-window .sidebar-pane .navigation-sidebar > row:disabled,
+.nautilus-window .sidebar-pane .navigation-sidebar .dim-label {
+  color: #8e8e8e;
+}

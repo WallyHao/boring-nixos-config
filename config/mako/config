@@ -1,0 +1,17 @@
+font=Maple Mono NF CN 16.5
+background-color=#191919
+text-color=#BBBBBB
+border-color=#3D3839
+border-size=2
+border-radius=0
+margin=14
+padding=14
+width=480
+default-timeout=5000
+icons=0
+[urgency=high]
+border-color=#DE7983
+default-timeout=0
+
+[mode=do-not-disturb]
+invisible=1

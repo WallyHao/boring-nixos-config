@@ -1,0 +1,11 @@
+patch:
+  schema/name: "中"
+  schema/description: "Rime Ice Pinyin"
+  radical_lookup/tips: "  [Radicals]"
+  switches/@0/states: ["中", Latin]
+  switches/@1/states: [CJK punctuation, ASCII punctuation]
+  switches/@2/states: [Simplified, Traditional]
+  switches/@3/states: [Emoji off, Emoji on]
+  switches/@4/states: [Half width, Full width]
+  switches/@5/states: [Words, Characters]
+  switches/@5/abbrev: [W, C]

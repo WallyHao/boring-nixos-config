@@ -1,0 +1,35 @@
+* {
+    font: 22px "Maple Mono NF CN";
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border: none;
+    box-shadow: none;
+    text-shadow: none;
+    border-radius: 0;
+}
+window#waybar { background: transparent; color: #bbbbbb; }
+.modules-left, .modules-right {
+    background-color: #191919;
+    border: 2px solid #bbbbbb;
+    border-radius: 12px;
+}
+
+/* Keep the 30px font line box within the 28px inner row. */
+#clock, #workspaces button label { margin: -1px 0; }
+#custom-fairy { margin: -2px 0 -3px; padding: 0 12px; color: #bbbbbb; }
+#workspaces { padding-right: 6px; }
+#workspaces button {
+    margin: 2px 2px;
+    border-radius: 8px;
+    background: transparent;
+    color: #999595;
+}
+#workspaces button label { min-width: 34px; }
+#workspaces button:hover { background: #303030; color: #ded9d6; }
+#workspaces button.active { background: #393939; color: #e3ad8b; }
+#workspaces button.urgent { color: #e8838f; }
+
+#clock { padding-right: 12px; color: #84b2b5; }
+#clock.date { padding: 0 0 0 12px; color: #999595; }
+#clock.day { padding: 0 13px; color: #999595; }

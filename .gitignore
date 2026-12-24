@@ -1,0 +1,11 @@
+result
+result-*
+*.kdbx*
+*.keyx
+.env
+.env.*
+*.nmconnection
+keys.txt
+*.age
+*.dec.*
+*.plaintext.*
