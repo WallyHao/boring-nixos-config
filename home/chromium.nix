@@ -1,6 +1,7 @@
 { config, lib, pkgs, ... }:
 let
   proxy = import ../config/proxy.nix;
+  inherit (import ../config/theme.nix) font;
   extension = pkgs.callPackage ./dark-reader.nix { };
   colors = import ../config/base16.nix;
   rgb = hex: map (i: lib.fromHexString (builtins.substring i 2 hex)) [ 0 2 4 ];
@@ -41,6 +42,8 @@ in
       "--proxy-server=${proxy.chromium.url}"
       (lib.escapeShellArg "--proxy-bypass-list=${proxy.chromium.bypass}")
       "--ozone-platform=wayland"
+      # Match a 16px web font to Foot's pixel size, including pages with explicit CSS sizes.
+      "--force-device-scale-factor=${builtins.toJSON (font.pixels / 16.0)}"
       "--force-dark-mode"
       "--gtk-version=3"
     ];
