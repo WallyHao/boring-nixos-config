@@ -78,6 +78,24 @@ in
         # Mihomo evaluates backtick-separated filters in order and removes duplicates.
         filter: '香港Y05\b`.*'
     rules:
+      # SUSTech common systems, including Rain Classroom and the CAS callback.
+      - DOMAIN-SUFFIX,sustech.edu.cn,DIRECT
+      - DOMAIN,sustc.yuketang.cn,DIRECT
+      - DOMAIN,www.rjmart.cn,DIRECT
+      # WeChat File Transfer Assistant uses regional login and transfer hosts.
+      - DOMAIN,filehelper.weixin.qq.com,DIRECT
+      - DOMAIN,szfilehelper.weixin.qq.com,DIRECT
+      - DOMAIN,cmfilehelper.weixin.qq.com,DIRECT
+      - DOMAIN,wenjian.weixin.qq.com,DIRECT
+      - DOMAIN,login.weixin.qq.com,DIRECT
+      - DOMAIN,login.wx.qq.com,DIRECT
+      - DOMAIN,login.wx2.qq.com,DIRECT
+      - DOMAIN,login.wx8.qq.com,DIRECT
+      - DOMAIN,file.wx.qq.com,DIRECT
+      - DOMAIN,file.wx2.qq.com,DIRECT
+      - DOMAIN,file.wx8.qq.com,DIRECT
+      - DOMAIN,res.wx.qq.com,DIRECT
+      - DOMAIN,res.wxqcloud.qq.com.cn,DIRECT
       - DOMAIN-SUFFIX,local,DIRECT
       - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
       - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
