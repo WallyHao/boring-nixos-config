@@ -55,6 +55,10 @@ Lithe 使用原生布局和快捷键，界面缩放为 150%。Huginn 上优先�
 
 Lithe、Oh My Pi 和桌面共用[配色表](config/base16.nix)。Lithe 的主题文件由 Home Manager 同步，个人偏好只在首次初始化时写入。AI 工具的登录信息和会话保留在仓库外。
 
+Home Manager 从源码构建并启用 [Lithe 的 Codex 插件](home/lithe-codex.nix)。用 `lithe .` 打开项目，点击右侧机器人图标 → **New Codex conversation**，即可使用本机 Codex CLI 的登录。更新插件后完全退出并重新打开 Lithe。
+
+按 **Ctrl + ,** 打开 **Settings → Keymap**，搜索 `tool.agents`，点击 **Toggle Agents** 右侧的 **+**，按下想用的组合键（例如 **Alt + 8**），再点 **OK**。同样可以搜索 `tool.terminal` 修改终端快捷键。重建系统会保留这些个人设置。
+
 桌面默认使用核显。需要独显的游戏可在 Steam 启动选项中填入以下内容。系统未额外开放远程畅玩和局域网传输端口。
 
 ```sh

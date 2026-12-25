@@ -8,6 +8,7 @@ pkgs.symlinkJoin {
   nativeBuildInputs = [ pkgs.makeWrapper ];
   postBuild = ''
     wrapProgram "$out/bin/codex" \
+      --prefix PATH : "${pkgs.bubblewrap}/bin" \
       --set HTTPS_PROXY "${url}" --set https_proxy "${url}" \
       --set HTTP_PROXY "${url}" --set http_proxy "${url}" \
       --set NO_PROXY "${bypass}" --set no_proxy "${bypass}"

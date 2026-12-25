@@ -1,6 +1,7 @@
 { pkgs, lib, ... }:
 let
   inherit (import ../config/theme.nix) palette ansi font;
+  codexPlugin = pkgs.callPackage ./lithe-codex.nix { };
   theme = with palette; {
     version = 1;
     id = "boring";
@@ -102,6 +103,7 @@ in
   home.activation.lithe = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     (
       dir="$HOME/.config/Lithe Desktop"
+      run ${pkgs.python3}/bin/python3 ${./lithe-codex.py} ${codexPlugin} "$HOME/.config"
       run mkdir -p "$dir/themes"
       if ! cmp -s ${themeFile} "$dir/themes/boring.json"; then
         run install -m600 ${themeFile} "$dir/themes/boring.json"
