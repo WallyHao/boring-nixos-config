@@ -1,0 +1,28 @@
+/* PDF.js toolbar and navigation only. Keep document colors and zoom intact. */
+:root {
+  --main-color: #@{base05};
+  --body-bg-color: #@{base00};
+  --sidebar-narrow-bg-color: #@{base00};
+  --sidebar-toolbar-bg-color: #@{base01};
+  --toolbar-bg-color: #@{base00};
+  --toolbar-border-color: #@{base02};
+  --toolbar-icon-bg-color: #@{base05};
+  --toolbar-icon-hover-bg-color: #@{base0A};
+  --button-hover-color: #@{base02};
+  --toggled-btn-color: #@{base0A};
+  --toggled-btn-bg-color: #@{selection};
+  --dropdown-btn-bg-color: #@{base01};
+  --field-bg-color: #@{base01};
+  --field-color: #@{base06};
+  --field-border-color: #@{base02};
+  --treeitem-color: #@{base05};
+  --treeitem-selected-color: #@{base0A};
+  --treeitem-selected-bg-color: #@{selection};
+  --doorhanger-bg-color: #@{base01};
+  --separator-color: #@{base02};
+}
+body, button, input, select, textarea {
+  font-family: "@{fontFamily}", monospace;
+}
+.pdf-viewer-colors-inverted .page,
+.pdf-viewer-colors-inverted .thumbnailImage { filter: invert(100%); }

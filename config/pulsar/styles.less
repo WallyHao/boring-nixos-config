@@ -1,0 +1,83 @@
+// Match Foot's neutral surfaces without changing the contents of a PDF.
+@bg: #@{base00};
+@panel: #@{base01};
+@line: #@{base02};
+@muted: #@{base03};
+@text: #@{base05};
+@accent: #@{base0A};
+@family: "@{fontFamily}", monospace;
+@ui: (@{fontPixels}px - 4px);
+
+atom-workspace {
+  font-family: @family;
+  font-size: @ui;
+  color: @text;
+  background: @bg;
+}
+atom-pane, atom-dock, .tool-panel, .tree-view, .tree-view-resizer,
+.tab-bar, .status-bar, .inset-panel, .panel-heading {
+  color: @text;
+  background-color: @bg;
+  border-color: @line;
+}
+.tree-view, .tab-bar .tab, .status-bar, .list-group, .list-tree, .btn {
+  font-family: @family;
+  font-size: @ui;
+}
+.tree-view .entry.selected::before,
+.list-group li.selected, .list-tree li.selected::before {
+  background-color: #@{selection};
+}
+.tree-view .entry.selected > .name,
+.tree-view .entry.selected > .header .name,
+.tab-bar .tab.active .title, .list-group li.selected {
+  color: @accent;
+}
+.tab-bar .tab { color: #@{base04}; }
+.status-bar { color: #@{base04}; }
+atom-text-editor {
+  color: @text;
+  background-color: @bg;
+  .gutter { color: @muted; background-color: @bg; }
+  .line-number.cursor-line, .line.cursor-line { background-color: @panel; }
+  .cursor { border-color: @accent; }
+  .selection .region { background-color: @line; }
+  .syntax--comment { color: @muted; }
+  .syntax--keyword, .syntax--storage { color: #@{base09}; }
+  .syntax--entity.syntax--name.syntax--function, .syntax--support.syntax--function,
+  .syntax--function.syntax--call { color: #@{base0D}; }
+  .syntax--entity.syntax--name.syntax--type, .syntax--support.syntax--type,
+  .syntax--entity.syntax--name.syntax--class { color: #@{base0C}; }
+  .syntax--string { color: #@{base0B}; }
+  .syntax--constant { color: #@{base0E}; }
+  .syntax--variable { color: #@{base06}; }
+  .syntax--punctuation, .syntax--keyword.syntax--operator { color: #@{base04}; }
+  .syntax--invalid { color: #@{base08}; }
+}
+atom-text-editor[mini] { background-color: @panel; font-size: @ui; }
+.markdown-preview {
+  background-color: @bg;
+  color: #@{base06};
+  font-size: (@{fontPixels}px - 1px);
+  pre, code { font-family: @family; background-color: @panel; }
+  a { color: #@{base0D}; }
+}
+
+atom-workspace {
+  .tab-bar .tab, .tab-bar .tab::before, .tab-bar .tab::after {
+    background-color: @bg;
+    border-color: @line;
+  }
+  .tab-bar .tab.active, .tab-bar .tab.active::before, .tab-bar .tab.active::after {
+    background-color: #@{selection};
+    border-color: @line;
+    box-shadow: none;
+  }
+  .btn.btn-primary { background: @accent; color: @bg; border-color: @accent; }
+  atom-text-editor {
+    .syntax--keyword.syntax--control, .syntax--storage.syntax--type { color: #@{base09}; }
+    .syntax--entity.syntax--name.syntax--function { color: #@{base0D}; }
+    .syntax--constant.syntax--numeric { color: #@{base0E}; }
+    .gutter .line-number { color: @muted; opacity: 1; }
+  }
+}

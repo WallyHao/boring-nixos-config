@@ -1,7 +1,3 @@
-# Keep Lithe's renderer choice out of interactive terminal commands.
-if [[ $BORING_LITHE_OFFLOAD == 1 ]]; then
-  unset VK_DRIVER_FILES __NV_PRIME_RENDER_OFFLOAD BORING_LITHE_OFFLOAD
-fi
 [[ $TERM == dumb ]] && return
 HISTFILE=${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history
 HISTSIZE=12000

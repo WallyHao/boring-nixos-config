@@ -6,7 +6,7 @@ in
   imports = [
     ./packages.nix
     ./omp.nix
-    ./lithe.nix
+    ./pulsar.nix
     ./mihomo.nix
     ./appearance.nix
     ./chromium.nix

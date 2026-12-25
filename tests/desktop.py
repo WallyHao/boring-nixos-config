@@ -1,5 +1,3 @@
-import json
-
 machine.start()
 machine.wait_for_unit("greetd.service", timeout=120)
 user = "su - wallyhao -c "
@@ -40,17 +38,11 @@ def launch(command: str) -> None:
     machine.succeed(user + "'XDG_RUNTIME_DIR=/run/user/1000 systemd-run --user --collect " + command + "'")
 
 
-def codex_plugin_settings(name: str) -> dict:
-    data = machine.succeed(user + f"'cat \"$HOME/.config/Lithe Desktop/plugin-{name}.json\"'")
-    return json.loads(data)["plugins"]["io.github.lithe-idea.codex"]
-
-
 machine.fail(user + "'command -v keepassxc'")
 machine.fail(user + "'command -v clashtui'")
-machine.succeed(user + "'codex --version && lithe theme current --json | jq -e \".ok and .theme.valid\"'")
-assert codex_plugin_settings("state")["enabled"]
-version, = codex_plugin_settings("approvals")
-machine.succeed(user + f"'test -x ~/.config/lithe-desktop/plugins/io.github.lithe-idea.codex/{version}/bin/backend'")
+machine.succeed(user + "'codex --version && command -v pulsar'")
+machine.succeed(user + "'test -s ~/.pulsar/packages/pdf-viewer/package.json && test -s ~/.pulsar/styles.less'")
+machine.fail(user + "'command -v vnote'")
 machine.succeed(user + "'command -v steam && omp --version'")
 machine.succeed(user + "'command -v mihomo && test -f ~/.config/systemd/user/metacubexd.service'")
 machine.succeed(user + "'command -v age && command -v sops && test ! -e /run/user/1000/age/keys.txt'")

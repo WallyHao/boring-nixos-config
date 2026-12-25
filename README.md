@@ -2,20 +2,11 @@
 
 # ଘ(੭ˊ꒳ˋ)੭✧　Boring NixOS
 
-**一块移动硬盘，两台电脑，同一个开发环境。**
-
 NixOS Flakes　·　Home Manager　·　niri　·　Zenwritten
-
-[日常使用](#日常使用) · [开发与游戏](#开发与游戏) · [网络代理](#网络代理) · [密钥管理](#密钥管理) · [公共配置](#公共配置) · [更新系统](#更新系统) · [恢复私钥](identities/README.md)
 
 </div>
 
 ---
-
-Boring 装在致态 SPIRIT PREMIUM 1 TB 移动硬盘上。笔记本 Huginn 和台式机 Mjolnir 共用主机名 `boring`、家目录和系统代。换机时先**彻底关机**，再把硬盘接到另一台电脑，从 UEFI 启动菜单选择移动盘。
-
-> [!IMPORTANT]
-> 这是针对两台指定设备的个人配置。系统自动登录，磁盘未加密。SOPS 保护仓库中的凭据，硬盘上的源码、浏览器会话和应用登录状态仍需妥善保管。
 
 ## 日常使用
 
@@ -45,19 +36,15 @@ Boring 装在致态 SPIRIT PREMIUM 1 TB 移动硬盘上。笔记本 Huginn 和�
 
 | 应用 | 启动方式 | 使用说明 |
 | :--- | :--- | :--- |
-| [Lithe](home/lithe.nix) | `lithe .` | 在当前项目打开编辑器。首次使用 Boring 深色主题和 Maple Mono NF CN，后续保留个人设置。 |
+| [Pulsar](home/pulsar.nix) | `pulsar .`、`pulsar 文件.pdf` | 内置 PDF Viewer 插件，可拖动标签页到编辑区右侧并排查看。 |
 | [Oh My Pi](home/omp.nix) | `omp` | 在项目目录启动，或在启动器中选择 `omp`。首次运行时配置模型提供方。 |
 | [Codex CLI](home/codex.nix) | `codex` | 先解锁并确认 Mihomo 正常，首次使用运行 `codex login`。 |
 | [GitHub CLI](home/github.nix) | `gh api user --jq .login` | 解锁后检查当前 GitHub 账号，HTTPS Git 也使用此凭据。 |
 | Steam | 启动器中选择 `steam` | 首次运行等待客户端更新并登录。默认游戏库随家目录持久化。 |
 
-Lithe 使用原生布局和快捷键，界面缩放为 150%。Huginn 上优先用 RTX 4060 渲染。完全退出后运行 `__NV_PRIME_RENDER_OFFLOAD=0 lithe .` 可临时使用默认显卡。内置 Zsh 会清除本次自动设置的独显选项。Mjolnir 沿用原有显卡选择。
+Pulsar、Oh My Pi 和桌面共用[配色表](config/base16.nix)。Pulsar 首次启动使用 Maple Mono NF CN，字号比 Foot 小 1px。编辑器和 PDF 工具栏跟随桌面配色，文档保留原色。当前 Pulsar 使用已停止维护的 Electron 32，请只打开可信文件。
 
-Lithe、Oh My Pi 和桌面共用[配色表](config/base16.nix)。Lithe 的主题文件由 Home Manager 同步，个人偏好只在首次初始化时写入。AI 工具的登录信息和会话保留在仓库外。
-
-Home Manager 从源码构建并启用 [Lithe 的 Codex 插件](home/lithe-codex.nix)。用 `lithe .` 打开项目，点击右侧机器人图标 → **New Codex conversation**，即可使用本机 Codex CLI 的登录。更新插件后完全退出并重新打开 Lithe。
-
-按 **Ctrl + ,** 打开 **Settings → Keymap**，搜索 `tool.agents`，点击 **Toggle Agents** 右侧的 **+**，按下想用的组合键（例如 **Alt + 8**），再点 **OK**。同样可以搜索 `tool.terminal` 修改终端快捷键。重建系统会保留这些个人设置。
+AI 工具的登录信息和会话保留在仓库外。
 
 桌面默认使用核显。需要独显的游戏可在 Steam 启动选项中填入以下内容。系统未额外开放远程畅玩和局域网传输端口。
 
@@ -68,6 +55,8 @@ __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia %command%
 ## 网络代理
 
 按 **Win + P** 打开 MetaCubeXD，在 **Proxies** 中为 **Proxy** 选择节点。关闭面板后 Mihomo 继续运行。订阅每天刷新，服务重启后节点选择和缓存可能重置。
+
+Mihomo 在规则模式下直连南科大 `sustech.edu.cn` 及其所有子域名、[常用系统](https://www.sustech.edu.cn/zh/common-systems.html)中的雨课堂和化学品管理平台，以及[微信文件传输助手](https://filehelper.weixin.qq.com/)的网页、登录、文件传输和静态资源域名。具体规则见 [mihomo.nix](home/mihomo.nix)。
 
 | 流量 | 路由 |
 | :--- | :--- |
