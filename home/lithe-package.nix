@@ -17,7 +17,20 @@ stdenv.mkDerivation (final: {
     sh install.sh --prefix "$out"
     # At 1.5x the 900x600 minimum fits the 980px work area with room to spare.
     # Upstream --cli detaches GUI launches and keeps theme/help commands synchronous.
-    wrapProgram "$out/bin/lithe" --set-default VIVA_SCALE 1.5 --add-flags --cli
+    # Viva checks XDG paths for Vulkan driver manifests before loading Vulkan.
+    # On Huginn, Intel stalls on repeated editor/terminal focus changes.
+    # Keep explicit driver choices and the AMD desktop's defaults intact.
+    wrapProgram "$out/bin/lithe" \
+      --suffix XDG_DATA_DIRS : /run/opengl-driver/share \
+      --run '
+        nvidia=/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json
+        if [[ -d /sys/bus/pci/drivers/i915/0000:00:02.0 && -r $nvidia &&
+              -w /dev/nvidia0 && -w /dev/nvidiactl &&
+              ! -v VK_DRIVER_FILES && ! -v VK_ICD_FILENAMES && ! -v __NV_PRIME_RENDER_OFFLOAD ]]; then
+          export VK_DRIVER_FILES="$nvidia" __NV_PRIME_RENDER_OFFLOAD=1 BORING_LITHE_OFFLOAD=1
+        fi
+      ' \
+      --set-default VIVA_SCALE 1.5 --add-flags --cli
     runHook postInstall
   '';
 
