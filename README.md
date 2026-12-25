@@ -51,6 +51,8 @@ Boring 装在致态 SPIRIT PREMIUM 1 TB 移动硬盘上。笔记本 Huginn 和�
 | [GitHub CLI](home/github.nix) | `gh api user --jq .login` | 解锁后检查当前 GitHub 账号，HTTPS Git 也使用此凭据。 |
 | Steam | 启动器中选择 `steam` | 首次运行等待客户端更新并登录。默认游戏库随家目录持久化。 |
 
+Lithe 使用原生布局和快捷键，界面缩放为 150%。Huginn 上优先用 RTX 4060 渲染。完全退出后运行 `__NV_PRIME_RENDER_OFFLOAD=0 lithe .` 可临时使用默认显卡。内置 Zsh 会清除本次自动设置的独显选项。Mjolnir 沿用原有显卡选择。
+
 Lithe、Oh My Pi 和桌面共用[配色表](config/base16.nix)。Lithe 的主题文件由 Home Manager 同步，个人偏好只在首次初始化时写入。AI 工具的登录信息和会话保留在仓库外。
 
 桌面默认使用核显。需要独显的游戏可在 Steam 启动选项中填入以下内容。系统未额外开放远程畅玩和局域网传输端口。
