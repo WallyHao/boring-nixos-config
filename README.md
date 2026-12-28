@@ -16,18 +16,20 @@
 
 我还尝试用 SOPS 和 age 加密管理令牌、代理订阅等个人数据，把它们和通用配置分开。这样我换机器时能复用同一套配置，别人也可以直接装一套干净的系统。
 
-![Boring 桌面。左侧是用 Neovim 打开的 Zenwritten 配色，右侧是快捷键面板，底部是 Rofi 启动器。](docs/images/desktop.png)
+[![Boring 桌面。从左到右是 Neovim 中的快捷键配置、快捷键面板和 btop，底部是 Rofi 启动器。](docs/images/desktop.png)](docs/images/desktop.png)
+
+<sub>普通版桌面（虚拟机） · 3840 × 2160 · 150% 缩放 · 点击截图查看原图</sub>
 
 <details>
 <summary>更多截图　·　快速设置与工作区概览</summary>
 
-**Win + T** 打开[快速设置](config/quick-settings/panel.py)，可以管理通知、查看剪贴板历史、打开网络设置。截图来自运行普通版桌面的虚拟机，部分硬件控制不可用。
+**Win + T** 打开[快速设置](config/quick-settings/panel.py)，可以管理通知、查看剪贴板历史、打开网络设置。虚拟机里部分硬件控制不可用。
 
-![快速设置面板和显示配置目录的 Foot 终端](docs/images/controls.png)
+[![左侧是快速设置和 Foot 终端，右侧是用 Nautilus 打开的配置目录。](docs/images/controls.png)](docs/images/controls.png)
 
-**Win + Tab** 打开 niri 概览。这里的第三个工作区只放了一个运行 btop 的终端。
+**Win + Tab** 打开 niri 概览。第三个工作区里，左侧是 Neovim 分屏打开的配色和主题配置，右侧是 btop。
 
-![niri 工作区概览中的 btop 和深色波纹背景](docs/images/overview.png)
+[![niri 工作区概览中的 Neovim、btop 和深色波纹背景。](docs/images/overview.png)](docs/images/overview.png)
 
 </details>
 
