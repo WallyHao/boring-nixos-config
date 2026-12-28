@@ -1,269 +1,90 @@
 <div align="center">
 
-# ଘ(੭ˊ꒳ˋ)੭✧　Boring NixOS
+# ![ଘ(੭ˊ꒳ˋ)੭✧　Boring NixOS — NixOS · Flake · Niri](docs/images/boring.svg)
 
-NixOS Flakes　·　Home Manager　·　niri　·　Zenwritten
+[软件列表](#软件列表) · [全新安装](#全新安装) · [修改与回滚](docs/customization.md) · [系统设计](docs/architecture.md)
 
 </div>
 
----
+## 为什么叫 Boring
 
-## 日常使用
+每次刚配好桌面，我都觉得这回能用很久。可过一阵子看腻了，又忍不住从配色开始折腾。
 
-进入桌面后，在 Foot 窗口输入 age 口令。误关窗口时按 **Win + U**，或点击顶栏的锁。解锁成功后锁会消失。首次恢复账号请先阅读[私钥恢复指南](identities/README.md)。
+这次，我想让系统**无趣一点**。桌面简洁耐看，工具用起来顺手，打开电脑就能专心做手头的事。
 
-| 要做的事 | 快捷键 |
-| :--- | :--- |
-| 打开终端 / 搜索命令 | `Win + Enter` / `Win + D` |
-| 搜索剪贴板历史 | `Win + V` |
-| 打开文件管理器 / Chromium | `Win + E` / `Win + B` |
-| 快速设置 / MetaCubeXD | `Win + T` / `Win + P` |
-| 查看全部快捷键 / 关闭面板 | `Win + Shift + /` / `Esc` |
-| 查看窗口概览 | `Win + Tab` |
-| 移动窗口或列 | `Win + Shift` 加方向键或 `H J K L` |
-| 切换工作区 / 将当前列送到工作区 | `Win + 1–9` / `Win + Shift + 1–9` |
-| 上一个 / 下一个工作区 | `Win + PgUp` / `Win + PgDn` |
-| 切换工作区 / 在当前工作区切换列 | `Win + 滚轮` / `Win + Shift + 滚轮` |
-| 全屏截图 / 交互截图 | `Win + S` / `Win + Shift + S` |
-| 切换输入法 | `Ctrl + Space` |
-| 锁屏 / 关闭显示器 | `Win + Alt + L` / `Win + Shift + P` |
-| 退出桌面会话 | `Win + Shift + E` |
+以前的配置越写越复杂，维护起来也越来越累。光是折腾 Emacs 就足以让我筋疲力尽。所以在 Boring 里，我简化了配置结构，也把 Emacs 换成了对我来说更省心的编辑器。
 
-快速设置只在打开时运行。可调音量和亮度、查看电池与 `/persist` 剩余空间、切换勿扰模式、搜索剪贴板历史或启动 btop。没有背光设备时，亮度项保留并置灰。Network 旁的 Manage 会在 Foot 中打开 `nmtui`。History 和 `Win + V` 共用同一个 Rofi 列表，按 Esc 取消会保留当前剪贴板。
+我还尝试用 SOPS 和 age 加密管理令牌、代理订阅等个人数据，把它们和通用配置分开。这样我换机器时能复用同一套配置，别人也可以直接装一套干净的系统。
 
-空闲 5 分钟锁屏，10 分钟关闭显示器，笔记本合盖挂起。应用可以阻止空闲计时。挂起时请保持硬盘连接。
-
-## 开发与游戏
-
-| 应用 | 启动方式 | 使用说明 |
-| :--- | :--- | :--- |
-| [RSCode](home/rscode.nix) | `rscode .` | 在当前项目打开编辑器，首次使用 Maple Mono NF CN 和桌面深色配色。 |
-| [Zathura](home/zathura.nix) | `zathura 文件.pdf` | 默认 PDF 查看器。界面跟随 Boring 配色与 Maple Mono NF CN，文档保留原色。 |
-| [Oh My Pi](home/omp.nix) | `omp` | 在项目目录启动，或在启动器中选择 `omp`。首次运行时配置模型提供方。 |
-| [Codex CLI](home/codex.nix) | `codex` | 先解锁并确认 Mihomo 正常，首次使用运行 `codex login`。 |
-| [GitHub CLI](home/github.nix) | `gh api user --jq .login` | 解锁后检查当前 GitHub 账号，HTTPS Git 也使用此凭据。 |
-| Steam | 启动器中选择 `steam` | 首次运行等待客户端更新并登录。默认游戏库随家目录持久化。 |
-
-RSCode 使用[上游 Nix 包](https://github.com/rokartur/rscode)，由 flake.lock 固定版本。首次启动前，Home Manager 根据[桌面配色](config/base16.nix)生成 `~/.rscode/User/settings.json`。已有设置会保留，可在编辑器中继续修改。
-
-RSCode 通过 XWayland 启动，与 Foot 共用 [主题字号](config/theme.nix) `font.pixels`（当前为 22px）。编辑器和内置终端的基础字号保持 13px。启动脚本将主题字号除以 13，再乘以 Niri 当前屏幕的缩放比例，侧栏和菜单同步缩放。切换到缩放比例不同的屏幕后，需完全退出并重新启动 RSCode。
-
-当前 RSCode 1.151.0.5 的布局补丁仅适用于 x86_64 Linux，升级后自动停用。升级时检查窗口顶部是否重新出现空白。RSCode 由 Niri 管理标题栏，默认保留文件树、标签页和状态栏。`Ctrl+Shift+E` 开合文件树，`Ctrl+Shift+X` 开合插件面板。交替按这两个快捷键可直接切换面板。按 `Alt` 临时显示菜单。先按 `Ctrl+K`，松开后按 `Z` 可切换专注模式，隐藏侧栏、标签和状态栏，保留行号和 Niri 窗口布局。
-
-`codex-shared` 连接用户服务提供的本地共享会话，普通 `codex` 独立运行。AI 工具的登录信息和会话保留在仓库外。
-
-桌面默认使用核显。需要独显的游戏可在 Steam 启动选项中填入以下内容。系统未额外开放远程畅玩和局域网传输端口。
-
-```sh
-__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia %command%
-```
-
-## 网络代理
-
-按 **Win + P** 打开 MetaCubeXD，在 **Proxies** 中为 **Proxy** 选择节点。关闭面板后 Mihomo 继续运行。订阅每天刷新，每半小时检查订阅是否需要写入加密缓存，缺少订阅且下载失败时每两分钟重试。服务重启后节点选择可能重置。
-
-Mihomo 在规则模式下直连南科大 `sustech.edu.cn` 及其所有子域名、[常用系统](https://www.sustech.edu.cn/zh/common-systems.html)中的雨课堂和化学品管理平台，以及[微信文件传输助手](https://filehelper.weixin.qq.com/)的网页、登录、文件传输和静态资源域名。具体规则见 [mihomo.nix](home/mihomo.nix)。
-
-| 流量 | 路由 |
-| :--- | :--- |
-| Chromium | 外网走 `127.0.0.1:7890`，代理不可用时外网访问失败。回环、私网和链路本地 IP、单段主机名及本地域名直连。 |
-| Codex CLI | 启动时设置 HTTP 和 HTTPS 代理，排除本机回环地址。子进程可能继承这些变量。 |
-| Steam、steam-run | 使用 Mihomo 访问社区和商店。支持 `no_proxy` 的客户端直连本机、`steamcontent.com` 和 `steamserver.net`。游戏可能继承这些变量。 |
-| Nix、nixos-cli | `nix` 与 `nixos` wrapper 设置 HTTP 和 HTTPS 代理，排除本机回环地址；`nixos apply` 提权时保留代理变量。 |
-| Oh My Pi、其他终端程序 | 默认不设置代理。没有全局代理、DNS 覆盖或 TUN。 |
-
-Chromium 按地址栏中的主机名判断绕过规则，包含 `.localhost`、`.local` 和 `.home.arpa`。普通域名即使解析到内网地址，也可能先交给代理。
-
-```sh
-systemctl --user status mihomo.service
-systemctl --user start metacubexd.service
-```
-
-面板使用专用 Chromium 临时配置访问 `http://127.0.0.1:9090/ui/`。SOPS 向专用配置提供控制器令牌，普通窗口需要单独认证。关闭窗口后面板偏好会丢失。普通 Chromium 使用固定版本的 Dark Reader，扩展可读写网页内容。
-
-## 密钥管理
-
-口令每四个字符分一组，灰色表示已完成，橙色表示正在输入。分组间距只用于显示，手动输入的空格会计入口令。掩码会显示口令长度。
-
-| 操作 | 按键 |
-| --- | --- |
-| 删除一个字符 / 一组 | `Backspace` / `Ctrl + W` |
-| 清空 / 暂时跳过 | `Ctrl + U` / `Ctrl + C` |
-| 重新打开解锁窗口 | `Win + U` 或 `systemctl --user start age-unlock.service` |
-
-[加密私钥](identities/)和 [SOPS 密文](secrets/)随仓库公开。恢复时需要匹配的口令。解锁服务读取 `~/.config/sops/age/keys.txt.age`，将私钥解密到 `$XDG_RUNTIME_DIR/age/keys.txt`。锁屏和挂起不会清除运行时凭据，同一用户的进程可以读取它们。有线网络和 SSH 不依赖解锁。
-
-| 加密文件 | 内容与用途 |
-| --- | --- |
-| [network.yaml](secrets/network.yaml) | 已有 Wi-Fi 连接的密码。保留 `802-11-wireless-security.psk:` 前缀。无活动 Wi-Fi 时尝试连接，可运行 `systemctl --user start wifi-after-unlock.service` 重试。 |
-| [services.yaml](secrets/services.yaml) | `verification` 用于确认解密成功。 |
-| [mihomo.yaml](secrets/mihomo.yaml) | 单条 HTTPS 订阅地址和十六进制控制器令牌。地址中的单引号编码为 `%27`。 |
-| [development.yaml](secrets/development.yaml) | `github/token` 保存细粒度令牌。解锁后生成 `$XDG_RUNTIME_DIR/gh/hosts.yml`，不向全局环境导出令牌。SSH 仓库继续使用 SSH 凭据。 |
-
-更换 GitHub 令牌时，在项目根目录执行以下命令。保留 YAML 的层级结构，确认新令牌可用后再撤销旧令牌。
-
-```sh
-sops edit secrets/development.yaml
-nixos apply
-systemctl --user restart sops-nix.service
-gh api user --jq .login
-```
-
-只重启服务会重新读取当前系统代的密文。修改文件后先应用配置。SOPS 编辑器禁用了交换文件、备份和持久化撤销。不要将明文凭据放进 Git、命令参数、剪贴板历史或截图。
-
-## 公共配置
-
-| 想调整的内容 | 修改位置 | 生效范围 |
-| --- | --- | --- |
-| 基础配色 | [base16.nix](config/base16.nix) | 16 个不带 `#` 的色值。桌面、终端、编辑器、PDF 查看器和浏览器共用。 |
-| 字体与补充色 | [theme.nix](config/theme.nix) | `font.family`、`font.points`、`font.pixels` 分开设置。保留 Foot 的亮色和启动器、工作区的灰色选中背景。 |
-| 代理 | [proxy.nix](config/proxy.nix) | Mihomo 监听端口、面板地址、Chromium、Codex、Nix 与 Steam 各自的绕过规则。 |
-| 单项快捷键 | [keys.nix](config/keys.nix) | niri、快捷键面板和顶栏解锁提示共用。比如修改 `unlock` 会同时更新这三处。 |
-| 快捷键动作与组合 | [config.kdl](config/niri/config.kdl) · [shortcuts.py](config/shortcuts/shortcuts.py) | 直接查看或修改原始命令。方向、数字、滚轮及硬件键以成组方式展示，改动时同步检查面板文字。 |
-
-[渲染规则](config/render.nix)在 Nix 构建阶段替换模板中的标记。例如 `#@{base00}` 生成背景色，`@{bind.terminal}` 生成 niri 按键，`@{label.terminal}` 生成面板文字。应用读取生成后的原生文件，无需额外的运行时命令或 Shell 别名。修改后按下节应用配置，运行中的应用可能需要重启。
-
-在 Boring 上可直接查看当前生效的配置：
-
-```sh
-cat ~/.config/niri/config.kdl
-cat ~/.config/waybar/style.css
-cat ~/.config/foot/foot.ini
-```
-
-## 更新系统
-
-### 在 Boring 上更新
-
-在 `~/Workspace/boring-nixos-config` 修改配置。先用 `git add` 纳入新增文件，再从任意目录运行以下命令。nixos-cli 默认使用该工作目录中的 `#boring`，通过 sudo 激活。系统中的 `/etc/nixos/boring-nixos-config` 是只读快照。
-
-```sh
-nixos apply --no-activate --no-boot --eval-only
-nixos apply
-```
-
-### 在 Huginn 上更新移动盘
-
-从笔记本内置系统启动，接入移动盘并关闭占用该盘的程序。先同步两个工作副本，避免下次在 Boring 上运行 `nixos apply` 时重新应用旧配置。
-
-```sh
-cd ~/Workspace/boring-nixos-config
-bash update-usb.sh
-```
-
-脚本沿用当前用户的 Nix 缓存并离线构建。如果缺少依赖，先联网运行下方的系统构建命令。脚本自动卸载桌面挂载，核对目标盘并更新外置引导，保留上一代。首次更新会记录 SSH 主机公钥。看到 `Safe to disconnect` 后再拔盘。请勿在内置系统上直接切换到 Boring 配置。
-
-### 通过 SSH 维护
-
-从移动盘启动后，在可信局域网的 Huginn 上执行以下命令。若 mDNS 不可用，可在最后一个参数前加 `-o HostName=主机IP`。
-
-```sh
-ssh -F /persist/home/wallyhao/.ssh/boring.conf boring
-```
-
-SSH 在所有接口开放 TCP 22，仅允许 wallyhao 使用公钥登录。客户端私钥仅保存在 Huginn，移动盘的主机私钥保存在 `/persist/ssh`。撤销笔记本授权时移除 `nixos/ssh.nix` 中对应的 `keyFiles` 项并重新部署。
-
-## 两台机器之间切换
-
-| 机器 | 处理器与显卡 | 桌面显示 |
-| --- | --- | --- |
-| Huginn · Legion Y7000 IRX9 | i7-13650HX，Intel 核显，RTX 4060 Laptop | 混合显卡模式下优先 i915，独显可供应用按需使用 |
-| Mjolnir · MAG B650M MORTAR WIFI | Ryzen 7 9700X，AMD 核显，RTX 3090 | 显示器接主板，niri 使用 AMD 核显，RTX 3090 按需使用 |
-
-关机并等待断电后再换机，不要在挂起时拔盘。两台机器都用 UEFI 启动菜单选择同一块 USB 盘，无需重建或选择硬件配置。系统未配置 Secure Boot 签名。数据和浏览器会话随盘移动，请保管好硬盘。
-
-`hosts/boring/hardware.nix` 同时提供 Intel 和 AMD 微码。udev 只为 i915 或 amdgpu 提供渲染设备别名，两个平台的 NVIDIA 独显都不会抢占该别名。若设备缺失，greetd 最多等 10 秒，随后由 niri 自动探测。屏幕分辨率和缩放由 niri 自动选择。合盖策略只在有盖子开关的设备上生效。
-
-首次在每台机器启动后，检查渲染设备和输出。第二条命令在笔记本上应显示 `i915`，台式机上应显示 `amdgpu`。
-
-```sh
-readlink -f /dev/dri/boring-render
-basename "$(readlink -f /sys/class/drm/$(basename "$(readlink -f /dev/dri/boring-render)")/device/driver)"
-niri msg outputs
-nvidia-smi
-```
-
-两台机器均可为单个支持 NVIDIA PRIME 的程序指定 `__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia`。系统不全局强制应用使用独显。
-
-## 持久化与存储
-
-根目录为 4 GiB tmpfs，家目录完整持久化。系统身份、账户状态、网络、蓝牙和日志保存在 `/persist`。优先使用 zram。32 GiB 磁盘交换文件每次启动使用新的随机密钥，禁用休眠到磁盘。没有另外加密磁盘。自动登录意味着重启即可进入桌面，锁屏无法保护关机后可读取的文件。
-
-## 桌面细节
-
-Home Manager 在家目录下创建 Documents、Downloads、Pictures 和 Workspace。XDG 项目目录指向 `~/Workspace`，Niri 截图保存到 `~/Pictures/Screenshots`。系统重建不清理用户自行创建的目录。
-
-- 顶栏左侧显示 ଘ(੭ˊ꒳ˋ)੭✧ 和工作区，当前工作区使用灰底和暖橙色文字。右侧日期与星期使用灰色，时钟使用柔和的青色。
-- `Win + D` 打开底部命令栏。列表忽略隐藏文件和单独的 `[`，最近选择的 50 个程序优先。缓存位于 `~/.cache/rofi/commands`，只记录程序名。支持引号包围的参数，不执行管道或命令替换。选择 `nvim`、`btop`、`nmtui`、`omp`、`codex` 或 `codex-shared` 时自动打开 Foot。
-- Zsh 以灰色显示上级目录，暖橙色突出当前位置。eza 用灰蓝色显示目录名，灰色显示日期。路径最多占半行、上限 56 列，过长时从左侧省略。上一条命令失败后箭头变红。
-
-### 终端常用操作
-
-| 命令或按键 | 用途 |
-| --- | --- |
-| `ls` | eza 一层详细树，目录优先。需要系统原生输出时用 `command ls`。 |
-| `l`、`ll` | eza 简约树，默认一层。`ll 3 src` 展开 src 下三层。 |
-| `lt`、`la` | `lt` 默认展开五层，可指定深度。`la` 显示一层，含隐藏文件和详细信息。 |
-| `Ctrl + T` | 在当前目录搜索文件，用 bat 预览前 150 行，选中后插入命令行。 |
-| `fo` | 搜索当前目录下的文件，用默认应用打开。 |
-
-## 仓库导航
-
-| 目录 | 内容 |
-| --- | --- |
-| [hosts/boring](hosts/boring/) | 主机入口、硬件和挂载配置 |
-| [nixos](nixos/) | 系统服务、驱动、网络与桌面 |
-| [home](home/) | Home Manager 模块和应用封装 |
-| [config](config/) | 应用原生配置、配色与快捷键 |
-| [tests](tests/) | 便携性检查和虚拟机测试 |
-
-## 构建与验证
-
-```sh
-nix build --no-link --print-out-paths .#nixosConfigurations.boring.config.system.build.toplevel
-nix flake check
-```
-
-日常构建直接打印 Nix Store 路径，避免在仓库根目录生成 `result`。需要保留构建结果时，可将 `--no-link` 换成 `--out-link "$HOME/.cache/boring-system"`。USB 安装和更新脚本会在临时目录创建链接，退出时自动清理。
-
-便携配置测试检查微码、显卡与网卡驱动、渲染设备选择规则和移动盘挂载。账户测试验证改密和重启持久化。桌面测试通过虚拟机内的 Weston 提供嵌套显示，检查 greetd、niri、用户服务、Zsh 树状命令、Foot、快速设置、Rofi、剪贴板和锁屏。Weston 只用于测试。虚拟机不覆盖物理显卡、固件引导、无线网络、真实密码库或合盖唤醒。
-
-参考 [niri 26.04 默认按键](https://github.com/niri-wm/niri/blob/v26.04/resources/default-config.kdl)、[Zenwritten Dark](https://github.com/zenbones-theme/zenbones.nvim/blob/main/extras/foot/zenwritten_dark.ini) 与 [Koru 的 btop 配色方法](https://github.com/WallyHao/koru-nixos-dotfiles/blob/b276a4a61197b7831fbbe2e44af418a3b19ae768/home/btop.nix)。
-
-## 历史迁移
-
-> [!CAUTION]
-> 以下步骤仅适用于最初的 Ember 迁移，会删除旧系统与原家目录。已安装 Boring 的移动盘请使用[日常更新流程](#更新系统)。
+![Boring 桌面。左侧是用 Neovim 打开的 Zenwritten 配色，右侧是快捷键面板，底部是 Rofi 启动器。](docs/images/desktop.png)
 
 <details>
-<summary>展开 Ember 一次性迁移记录</summary>
+<summary>更多截图　·　快速设置与工作区概览</summary>
 
-在 Huginn 的普通终端中运行，使用 wallyhao 账户。保持外置盘连接，关闭正在修改外置盘文件的程序，保持外置 EFI 未挂载。切勿将内置系统切换到 Boring 配置。
+**Win + T** 打开[快速设置](config/quick-settings/panel.py)，可以管理通知、查看剪贴板历史、打开网络设置。截图来自运行普通版桌面的虚拟机，部分硬件控制不可用。
 
-```sh
-cd ~/Workspace/boring-nixos-config
-bash hosts/boring/install-usb.sh --remove-ember
-```
+![快速设置面板和显示配置目录的 Foot 终端](docs/images/controls.png)
 
-**此操作会删除外置盘上 Ember 的旧系统和原家目录。** 脚本只用于本机这一次迁移。它会尝试卸载桌面自动挂载的 EMBER_SYSTEM，若目录正在使用则停止。它先构建系统，核对 USB 设备身份，再通过本机 sudo 请求授权。第二次密码提示来自目标系统的 passwd，请输入两次新密码。不要把密码写进命令、配置或聊天。
+**Win + Tab** 打开 niri 概览。这里的第三个工作区只放了一个运行 btop 的终端。
 
-- 要求本机 `~/Documents/EMBER-backup-2026-12-23` 中存在成功校验标记，并重新用 rsync 比对文件内容和元数据。这一步可能耗时数分钟。
-- 比对范围为外置盘 `@persist/home/wallyhao`。仅排除 `.cache/`、`Workspace/.uv-cache/`、`Workspace/xct-rl/.cache/uv/`。备份可能含凭据，目录权限为 0700，未另行加密。
-- 不新增备份，不修改已有备份。旧 EFI 启动文件、Nix store、系统账户及网络等系统状态不在用户备份中。旧系统删除后不能靠这份备份完整恢复。
-- 沿用分区表和文件系统，创建独立的 `@boring-nix`、`@boring-persist`、`@boring-home` 和 `@boring-swap`。安装检查通过后删除旧的 `@nix` 和 `@persist`，文件系统卷标改为 BORING_EFI 和 BORING_SYSTEM。GPT 分区名及 UUID 保持原状。新家目录不自动导入旧配置或凭据。
-- 安装 systemd-boot 到外置 EFI，替换可移动介质启动入口，清理旧的 NixOS 启动项。不写内置 EFI 或固件启动顺序。
-- 若中途失败，请保留终端报错，从内置系统排查。脚本遇到同名子卷会停止，不会删除或覆盖它们。不要用整盘格式化命令。
-
-安装检查通过后重启，用固件启动菜单选择致态 USB 硬盘。不要在外置系统运行时拔盘。进入桌面后验证挂载、交换文件和登录权限。
-
-```sh
-findmnt /boot
-findmnt /home
-findmnt /persist
-swapon --show
-systemctl --failed
-systemctl --user --failed
-sudo -v
-```
+![niri 工作区概览中的 btop 和深色波纹背景](docs/images/overview.png)
 
 </details>
+
+## 软件列表
+
+| 用途 | 我的选择 |
+| --- | --- |
+| 窗口管理 | [niri](config/niri/config.kdl) |
+| 状态栏与通知 | [Waybar](config/waybar/) · [Mako](config/mako/config) |
+| 应用启动器 | [Rofi](config/rofi/launch.zsh) |
+| 剪贴板历史 | [cliphist + wl-clipboard](home/desktop.nix) |
+| 锁屏与空闲管理 | [swaylock](config/swaylock/config) · [swayidle](config/swayidle/config) |
+| 终端与 Shell | [Foot](config/foot/foot.ini) · [Zsh](config/zsh/.zshrc) |
+| 代码编辑器 | [RSCode](home/rscode.nix)（图形界面）· [Neovim](config/nvim/init.lua)（终端） |
+| 中文输入 | [Fcitx 5 + Rime](nixos/input.nix) · [雾凇拼音](config/rime/) |
+| 浏览器 | [Chromium](home/chromium.nix) + [Dark Reader](home/dark-reader.nix) |
+| 文件管理 | [Nautilus](nixos/desktop.nix) |
+| PDF 与电子书 | [Zathura](home/zathura.nix) |
+| 看图与影音播放 | [imv · mpv](home/packages.nix) |
+| 系统监控 | [btop](config/btop/btop.conf) |
+| 游戏 | [Steam](nixos/desktop.nix) |
+
+我还用 Python 和 GTK 写了两个面板，一个用于[快速设置](config/quick-settings/panel.py)，另一个用于[搜索快捷键](config/shortcuts/shortcuts.py)。
+
+桌面配色选了 [Zenwritten Dark](config/base16.nix)，字体用 [Maple Mono NF CN](config/theme.nix)。[GTK 外观](home/appearance.nix)搭配 Graphite Dark 主题和 Tela Circle 灰色图标。
+
+## 全新安装
+
+我把系统和家目录装在同一块移动硬盘上。在笔记本上保存代码并关机，换到兼容的台式机从这块盘启动，就能接着写。你也可以装在内置空盘上。
+
+用 **x86_64 NixOS Live ISO** 以 UEFI 模式启动，关闭 Secure Boot，连好网络。需要 Wi-Fi 时可运行 `nmtui`。默认使用开源显卡驱动。
+
+> [!WARNING]
+> 准备一块 **至少 80 GiB 的独立空盘**。确认写入后脚本会重新分区，无法保留原盘数据，也不支持与已有系统共用一块盘。系统预留 32 GiB 交换文件，未启用全盘加密。
+
+```sh
+git clone --depth 1 https://github.com/WallyHao/boring-nixos-config.git
+cd boring-nixos-config
+sudo bash install.sh
+```
+
+按提示选择整盘、填写用户名和主机名。**核对型号、容量和序列号**后确认写入。[脚本](install.sh)会自动分区、挂载、安装系统和引导程序。最后按提示设置密码，重启后在 UEFI 菜单中选择目标盘。
+
+普通安装只复制公共配置，**不会把作者的加密数据、SSH 授权、Git 身份或代理订阅装到目标盘**。默认关闭 SSH 和自动登录。
+
+想先检查一遍，可以把最后一条命令换成 `sudo bash install.sh --dry-run`，预演不会写入目标盘。具体提示和常见问题见[安装指南](docs/installation.md)。
+
+## 重启后会留下什么
+
+根目录 `/` 使用 tmpfs，每次启动都会重建。`/home`、`/nix` 和 `/persist` 保存在盘上。项目、浏览器配置、账户和 Wi-Fi 连接都会保留，手动放进 `/etc` 且未配置持久化的文件会消失。[查看磁盘布局和持久化规则](docs/architecture.md#哪些数据会保留)。
+
+## 改成自己的配置
+
+安装后的配置在 `/persist/boring`，由 NixOS Flakes 和 Home Manager 共同管理。可以从[快捷键](config/keys.nix)、[字体](config/theme.nix)或[常用软件](home/packages.nix)开始，修改后运行 `nixos apply`。
+
+这份配置独立于 GitHub 仓库，`machine.nix` 保存本机的账户名、主机名和磁盘 UUID。[修改与回滚指南](docs/customization.md)用更换启动器快捷键演示如何先试用、再应用，也介绍了更新依赖和回到上一代系统的方法。
+
+---
+
+配色参考 [Zenwritten Dark](https://github.com/zenbones-theme/zenbones.nvim/blob/main/extras/foot/zenwritten_dark.ini) 和 [Koru 的 btop 主题](https://github.com/WallyHao/koru-nixos-dotfiles/blob/b276a4a61197b7831fbbe2e44af418a3b19ae768/home/btop.nix)，键位参考 [niri 默认配置](https://github.com/niri-wm/niri/blob/v26.04/resources/default-config.kdl)。作者的移动盘更新、个人服务和密钥管理见[维护笔记](BORING.md)。
