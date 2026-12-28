@@ -1,9 +1,9 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, render, ... }:
 let
   wifi = "7bef643d-fa4a-441d-8157-8f8f2cbd99fe";
   nmcli = "${pkgs.networkmanager}/bin/nmcli";
   hasNetwork = builtins.pathExists ../secrets/network.yaml;
-  prompt = pkgs.callPackage ./age-prompt.nix { };
+  prompt = pkgs.callPackage ./age-prompt.nix { inherit render; };
   unlock = pkgs.writeShellScript "age-unlock" ''
     set -euo pipefail
     umask 077
@@ -59,7 +59,7 @@ in
   };
 
   sops = {
-    age.keyFile = "/run/user/1000/age/keys.txt";
+    age.keyFile = "/run/user/${toString config.home.uid}/age/keys.txt";
     defaultSymlinkPath = "%r/secrets";
     defaultSecretsMountPoint = "%r/secrets.d";
     secrets.verification = {

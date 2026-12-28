@@ -1,7 +1,4 @@
-{ pkgs, lib, ... }:
-let
-  render = import ../config/render.nix lib;
-in
+{ pkgs, render, ... }:
 {
   home.packages = [ pkgs.zathura ];
 

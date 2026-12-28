@@ -1,7 +1,7 @@
 { config, lib, pkgs, ... }:
 let
   login = "WallyHao";
-  runtime = "/run/user/1000/gh";
+  runtime = "/run/user/${toString config.home.uid}/gh";
   hasToken = builtins.pathExists ../secrets/development.yaml;
   token = config.sops.placeholder.github-token;
 in

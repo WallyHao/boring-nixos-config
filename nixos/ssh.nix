@@ -1,3 +1,4 @@
+{ machine, ... }:
 {
   services.openssh = {
     enable = true;
@@ -14,12 +15,12 @@
       KbdInteractiveAuthentication = false;
       PubkeyAuthentication = true;
       AuthenticationMethods = "publickey";
-      AllowUsers = [ "wallyhao" ];
+      AllowUsers = [ machine.username ];
       AllowAgentForwarding = false;
       X11Forwarding = false;
     };
   };
-  users.users.wallyhao.openssh.authorizedKeys.keyFiles = [ ./huginn.pub ];
+  users.users.${machine.username}.openssh.authorizedKeys.keyFiles = [ ./laptop.pub ];
   systemd.services.sshd-keygen.unitConfig.RequiresMountsFor = [ "/persist" ];
 
   # Advertise the address on the LAN without publishing the workstation or services.

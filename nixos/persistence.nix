@@ -1,3 +1,7 @@
+let
+  # These must be available before userborn reads or writes account state.
+  accountState = [ "/var/lib/nixos" "/var/lib/userborn" ];
+in
 {
   preservation.enable = true;
   preservation.preserveAt."/persist" = {
@@ -7,15 +11,7 @@
         inInitrd = true;
       }
     ];
-    directories = [
-      {
-        directory = "/var/lib/nixos";
-        inInitrd = true;
-      }
-      {
-        directory = "/var/lib/userborn";
-        inInitrd = true;
-      }
+    directories = map (directory: { inherit directory; inInitrd = true; }) accountState ++ [
       {
         directory = "/var/lib/systemd";
         inInitrd = true;
@@ -37,39 +33,28 @@
     ];
   };
 
-  systemd.suppressedSystemUnits = [ "systemd-machine-id-commit.service" ];
+  systemd = {
+    suppressedSystemUnits = [ "systemd-machine-id-commit.service" ];
 
-  # Keep the initrd mounts ahead of userborn and early tmpfiles in stage 2.
-  systemd.mounts =
-    map
-      (path: {
-        what = "/persist${path}";
-        where = path;
-        options = "bind";
-        unitConfig.DefaultDependencies = false;
-        before = [
-          "userborn.service"
-          "umount.target"
-        ];
-        conflicts = [ "umount.target" ];
-      })
-      [
-        "/var/lib/nixos"
-        "/var/lib/userborn"
-      ];
+    # Keep the initrd mounts ahead of userborn and early tmpfiles in stage 2.
+    mounts = map (path: {
+      what = "/persist${path}";
+      where = path;
+      options = "bind";
+      unitConfig.DefaultDependencies = false;
+      before = [ "userborn.service" "umount.target" ];
+      conflicts = [ "umount.target" ];
+    }) accountState;
 
-  systemd.units."persist.mount" = {
-    overrideStrategy = "asDropin";
-    text = ''
-      [Unit]
-      DefaultDependencies=no
-      Before=umount.target
-      Conflicts=umount.target
-    '';
+    units."persist.mount" = {
+      overrideStrategy = "asDropin";
+      text = ''
+        [Unit]
+        DefaultDependencies=no
+        Before=umount.target
+        Conflicts=umount.target
+      '';
+    };
+    services.userborn.unitConfig.RequiresMountsFor = accountState;
   };
-
-  systemd.services.userborn.unitConfig.RequiresMountsFor = [
-    "/var/lib/nixos"
-    "/var/lib/userborn"
-  ];
 }

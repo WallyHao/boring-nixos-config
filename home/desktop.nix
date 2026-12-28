@@ -1,11 +1,11 @@
 {
   config,
+  render,
   pkgs,
   lib,
   ...
 }:
 let
-  render = import ../config/render.nix lib;
   files = [
     "foot/foot.ini"
     "niri/config.kdl"
@@ -53,24 +53,27 @@ let
   };
 in
 {
-  xdg.configFile = lib.genAttrs files (name: {
-    text = render (../config + "/${name}");
-  }) // {
-    "swaylock/config".text = render ../config/swaylock/config + "image=${lockImage}\n";
+  xdg = {
+    configFile = lib.genAttrs files (name: {
+      text = render (../config + "/${name}");
+    }) // {
+      "swaylock/config".text = render ../config/swaylock/config + "image=${lockImage}\n";
+    };
+    mimeApps.enable = true;
+    mimeApps.defaultApplications."inode/directory" = "org.gnome.Nautilus.desktop";
+    userDirs = {
+      enable = true;
+      createDirectories = true;
+      desktop = null;
+      music = null;
+      publicShare = null;
+      templates = null;
+      videos = null;
+      projects = "${config.home.homeDirectory}/Workspace";
+      extraConfig.SCREENSHOTS = "${config.xdg.userDirs.pictures}/Screenshots";
+    };
   };
-  xdg.mimeApps.enable = true;
-  xdg.mimeApps.defaultApplications."inode/directory" = "org.gnome.Nautilus.desktop";
-  xdg.userDirs = {
-    enable = true;
-    createDirectories = true;
-    desktop = null;
-    music = null;
-    publicShare = null;
-    templates = null;
-    videos = null;
-    projects = "${config.home.homeDirectory}/Workspace";
-    extraConfig.SCREENSHOTS = "${config.xdg.userDirs.pictures}/Screenshots";
-  };
+
   systemd.user.services = {
     overview-wallpaper = session "${pkgs.swaybg}/bin/swaybg -m tile -i ${overviewTile}";
     desktop-wallpaper = session "${desktopBg}/bin/swaybg -m stretch -i ${desktopImage}";

@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, personal, ... }:
 let
   proxy = import ../config/proxy.nix;
   inherit (import ../config/theme.nix) font;
@@ -38,9 +38,11 @@ in
     enable = true;
     commandLineArgs = [
       "--load-extension=${extension},${config.xdg.configHome}/${themeDir}"
+    ] ++ lib.optionals personal [
       # Keep the dashboard and LAN reachable before age unlock. No DIRECT fallback.
       "--proxy-server=${proxy.chromium.url}"
       (lib.escapeShellArg "--proxy-bypass-list=${proxy.chromium.bypass}")
+    ] ++ [
       "--ozone-platform=wayland"
       # Match a 16px web font to Foot's pixel size, including pages with explicit CSS sizes.
       "--force-device-scale-factor=${builtins.toJSON (font.pixels / 16.0)}"

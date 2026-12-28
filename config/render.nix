@@ -1,5 +1,5 @@
 # Expand only explicit @{...} references at build time. Unknown names fail evaluation.
-lib:
+{ lib, personal }:
 let
   inherit (import ./theme.nix) borderWidth colors cursor font fontDescription;
   rgb = hex: map (i: lib.fromHexString (builtins.substring i 2 hex)) [ 0 2 4 ];
@@ -31,10 +31,20 @@ let
 in
 path:
 let
+  # Keep native syntax in templates while omitting personal integrations.
+  lines = lib.splitString "\n" (builtins.readFile path);
+  select = line:
+    if !lib.hasInfix "@personal" line then [ line ]
+    else
+      let match = builtins.match "(.*) (//|#) @personal[[:space:]]*" line;
+      in
+      if match == null then throw "Malformed @personal marker in ${toString path}"
+      else lib.optional personal (builtins.head match);
+  template = lib.concatStringsSep "\n" (lib.concatMap select lines);
   expand = part:
     if builtins.isString part then part
     else
       let name = builtins.head part;
       in lib.attrByPath (lib.splitString "." name) (throw "Unknown setting ${name} in ${toString path}") values;
 in
-lib.concatMapStrings expand (builtins.split "@[{]([a-zA-Z0-9.]+)[}]" (builtins.readFile path))
+lib.concatMapStrings expand (builtins.split "@[{]([a-zA-Z0-9.]+)[}]" template)

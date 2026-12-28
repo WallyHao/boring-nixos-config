@@ -11,7 +11,6 @@
       "no_proxy"
     ];
     settings = {
-      config_location = "/home/wallyhao/Workspace/boring-nixos-config#boring";
       apply.reexec_as_root = true;
       root.command = "sudo";
     };

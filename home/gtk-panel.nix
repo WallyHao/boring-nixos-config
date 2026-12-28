@@ -1,8 +1,8 @@
-{ stdenvNoCC, python3, gtk3, gobject-introspection, wrapGAppsHook3, writeText, lib }:
+{ stdenvNoCC, python3, gtk3, gobject-introspection, wrapGAppsHook3, writeText, render }:
 { name, source }:
 let
   python = python3.withPackages (ps: [ ps.pygobject3 ]);
-  script = writeText "${name}.py" (import ../config/render.nix lib source);
+  script = writeText "${name}.py" (render source);
 in
 stdenvNoCC.mkDerivation {
   pname = name;

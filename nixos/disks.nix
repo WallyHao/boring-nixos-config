@@ -56,9 +56,11 @@ in
     };
   };
 
-  fileSystems."/nix".neededForBoot = true;
-  fileSystems."/home".neededForBoot = true;
-  fileSystems."/persist".neededForBoot = true;
+  fileSystems = {
+    "/nix".neededForBoot = true;
+    "/home".neededForBoot = true;
+    "/persist".neededForBoot = true;
+  };
 
   # The installer preallocates this Btrfs file. Only activate the dm-crypt mapping.
   boot.kernelModules = [ "loop" "dm-crypt" ];

@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, machine, ... }:
 {
   environment.systemPackages = [ pkgs.just ];
 
@@ -7,5 +7,5 @@
     enableGlobalCompInit = false;
     promptInit = "";
   };
-  users.users.wallyhao.shell = pkgs.zsh;
+  users.users.${machine.username}.shell = pkgs.zsh;
 }

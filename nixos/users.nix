@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, machine, ... }:
 {
   users.mutableUsers = true;
   services.userborn = {
@@ -7,7 +7,7 @@
     importLegacyState = false;
   };
 
-  users.users.wallyhao = {
+  users.users.${machine.username} = {
     isNormalUser = true;
     uid = 1000;
     extraGroups = [ "wheel" ];

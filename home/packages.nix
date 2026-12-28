@@ -1,6 +1,6 @@
-{ pkgs, ... }:
+{ pkgs, lib, personal, render, ... }:
 let
-  panel = pkgs.callPackage ./gtk-panel.nix { };
+  panel = pkgs.callPackage ./gtk-panel.nix { inherit render; };
 in
 {
   home.packages = with pkgs; [
@@ -50,5 +50,5 @@ in
     playerctl
     xwayland-satellite
     wireplumber
-  ];
+  ] ++ lib.optional (!personal) pkgs.codex;
 }

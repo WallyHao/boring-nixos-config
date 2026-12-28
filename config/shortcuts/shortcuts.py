@@ -11,10 +11,10 @@ GROUPS = {
         ("Launcher", "@{label.launcher}"),
         ("Clipboard history", "@{label.clipboard}"),
         ("Quick settings", "@{label.quickSettings}"),
-        ("Unlock secrets", "@{label.unlock}"),
+        ("Unlock secrets", "@{label.unlock}"), # @personal
         ("Files", "@{label.files}"),
         ("Chromium", "@{label.browser}"),
-        ("MetaCubeXD", "@{label.dashboard}"),
+        ("MetaCubeXD", "@{label.dashboard}"), # @personal
         ("Keyboard shortcuts", "@{label.shortcuts}"),
     ],
     "Windows": [

@@ -29,16 +29,16 @@
     "format": "{index}",
     "on-click": "activate"
   },
-  "custom/locked": {
-    "exec": "if [ ! -s \"$XDG_RUNTIME_DIR/age/keys.txt\" ] || [ ! -s \"$XDG_RUNTIME_DIR/secrets/verification\" ]; then echo ''; fi",
-    "interval": 60,
-    "signal": 8,
-    "hide-empty-text": true,
-    "tooltip-format": "Unlock secrets · @{unlockHint}",
-    "on-click": "systemctl --user start --no-block age-unlock.service"
-  },
+  "custom/locked": { // @personal
+    "exec": "if [ ! -s \"$XDG_RUNTIME_DIR/age/keys.txt\" ] || [ ! -s \"$XDG_RUNTIME_DIR/secrets/verification\" ]; then echo ''; fi", // @personal
+    "interval": 60, // @personal
+    "signal": 8, // @personal
+    "hide-empty-text": true, // @personal
+    "tooltip-format": "Unlock secrets · @{unlockHint}", // @personal
+    "on-click": "systemctl --user start --no-block age-unlock.service" // @personal
+  }, // @personal
   "modules-right": [
-    "custom/locked",
+    "custom/locked", // @personal
     "clock#date",
     "clock#day",
     "clock"

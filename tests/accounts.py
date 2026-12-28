@@ -24,7 +24,7 @@ machine.start(allow_reboot=True)
 first = boot()
 host_key = "cat /persist/ssh/ssh_host_ed25519_key.pub"
 identity = machine.succeed(host_key)
-machine.succeed("grep -F huginn-to-boring /etc/ssh/authorized_keys.d/wallyhao")
+machine.succeed("grep -Fxf /etc/expected-laptop.pub /etc/ssh/authorized_keys.d/wallyhao")
 machine.succeed(
     "ssh-keygen -q -t ed25519 -N '' -f /tmp/testkey && "
     "install -d -m700 -o wallyhao -g users /home/wallyhao/.ssh && "

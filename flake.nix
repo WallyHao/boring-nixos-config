@@ -38,33 +38,42 @@
       nixos-cli,
       ...
     }:
-    {
-
-      checks.x86_64-linux.portable = import ./tests/portable.nix {
-        pkgs = nixpkgs.legacyPackages.x86_64-linux;
-        system = self.nixosConfigurations.boring.config.system.build.toplevel;
-      };
-
-      checks.x86_64-linux.desktop = nixpkgs.legacyPackages.x86_64-linux.testers.runNixOSTest (
-        import ./tests/desktop.nix { inherit home-manager sops-nix rscode; }
-      );
-
-      checks.x86_64-linux.accounts = nixpkgs.legacyPackages.x86_64-linux.testers.runNixOSTest (
-        import ./tests/accounts.nix { inherit home-manager preservation; }
-      );
-
-      nixosConfigurations.boring = nixpkgs.lib.nixosSystem {
+    let
+      mkSystem = machine: host: nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit machine; };
         modules = [
           nixos-cli.nixosModules.nixos-cli
           disko.nixosModules.disko
           preservation.nixosModules.default
           home-manager.nixosModules.home-manager
           {
-            home-manager.sharedModules = [ sops-nix.homeManagerModules.sops ];
-            home-manager.extraSpecialArgs = { inherit rscode; };
+            home-manager.sharedModules = nixpkgs.lib.optional machine.personal sops-nix.homeManagerModules.sops;
+            home-manager.extraSpecialArgs = { inherit rscode; inherit (machine) personal; };
           }
-          ./hosts/boring/configuration.nix
+          ./hosts/configuration.nix
+          host
         ];
       };
+    in
+    if builtins.pathExists ./machine.nix then
+      let machine = import ./machine.nix;
+      in { nixosConfigurations.${machine.hostname} = mkSystem machine ./hosts/installed.nix; }
+    else {
+      nixosConfigurations.boring = mkSystem (import ./hosts/boring/machine.nix) ./hosts/boring/configuration.nix;
+
+      checks.x86_64-linux =
+        let
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          inherit (pkgs.testers) runNixOSTest;
+        in
+        {
+          portable = import ./tests/portable.nix {
+            inherit pkgs;
+            system = self.nixosConfigurations.boring.config.system.build.toplevel;
+          };
+          desktop = runNixOSTest (import ./tests/desktop.nix { inherit home-manager sops-nix rscode; });
+          installer = runNixOSTest (import ./tests/installer.nix { inherit nixpkgs preservation disko; });
+          accounts = runNixOSTest (import ./tests/accounts.nix { inherit home-manager preservation; });
+        };
     };
 }

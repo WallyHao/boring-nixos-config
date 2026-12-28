@@ -21,9 +21,9 @@ input {
         click-method "clickfinger"
     }
 }
-// udev selects i915 on Huginn and amdgpu on Mjolnir.
+// udev selects i915 on the laptop and amdgpu on the desktop. // @personal
 debug {
-    render-drm-device "/dev/dri/boring-render"
+    render-drm-device "/dev/dri/boring-render" // @personal
 }
 layout {
     gaps 14
@@ -57,7 +57,7 @@ window-rule {
     block-out-from "screen-capture"
 }
 hotkey-overlay { skip-at-startup; }
-spawn-at-startup "systemctl" "--user" "start" "--no-block" "age-unlock.service"
+spawn-at-startup "systemctl" "--user" "start" "--no-block" "age-unlock.service" // @personal
 screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 
 window-rule {
@@ -67,14 +67,14 @@ window-rule {
 }
 
 binds {
-    @{bind.unlock} repeat=false { spawn "systemctl" "--user" "start" "--no-block" "age-unlock.service"; }
+    @{bind.unlock} repeat=false { spawn "systemctl" "--user" "start" "--no-block" "age-unlock.service"; } // @personal
     @{bind.clipboard} repeat=false { spawn "boring-clipboard"; }
     @{bind.quickSettings} repeat=false { spawn "boring-quick-settings"; }
     @{bind.terminal} { spawn "footclient"; }
     @{bind.launcher} { spawn-sh "zsh -f ~/.config/rofi/launch.zsh"; }
     @{bind.files} repeat=false { spawn "nautilus" "--new-window"; }
     @{bind.browser} repeat=false { spawn "chromium"; }
-    @{bind.dashboard} repeat=false { spawn "systemctl" "--user" "start" "--no-block" "metacubexd.service"; }
+    @{bind.dashboard} repeat=false { spawn "systemctl" "--user" "start" "--no-block" "metacubexd.service"; } // @personal
     @{bind.shortcuts} repeat=false { spawn "boring-shortcuts"; }
 
     @{bind.overview} repeat=false { toggle-overview; }

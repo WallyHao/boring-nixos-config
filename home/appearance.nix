@@ -1,7 +1,6 @@
-{ pkgs, lib, ... }:
+{ pkgs, render, ... }:
 let
   theme = import ../config/theme.nix;
-  render = import ../config/render.nix lib;
   font = theme.font.family;
   size = theme.font.points;
   graphite = pkgs.graphite-gtk-theme.override {

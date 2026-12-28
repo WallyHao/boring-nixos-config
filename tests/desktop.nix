@@ -4,6 +4,7 @@
   # The desktop module sets a narrow license allowlist for Steam.
   node.pkgsReadOnly = false;
   nodes.machine = { pkgs, ... }: {
+    _module.args.machine = import ../hosts/boring/machine.nix;
     imports = [
       home-manager.nixosModules.home-manager
       ../nixos/desktop.nix
@@ -38,9 +39,11 @@
       isNormalUser = true;
       initialPassword = "test-only";
     };
-    home-manager.sharedModules = [ sops-nix.homeManagerModules.sops ];
-    home-manager.extraSpecialArgs = { inherit rscode; };
-    home-manager.users.wallyhao = import ../home/home.nix;
+    home-manager = {
+      sharedModules = [ sops-nix.homeManagerModules.sops ];
+      extraSpecialArgs = { inherit rscode; personal = true; };
+      users.wallyhao = import ../home/home.nix;
+    };
     environment.sessionVariables.LIBGL_ALWAYS_SOFTWARE = "1";
     system.stateVersion = "26.11";
   };
