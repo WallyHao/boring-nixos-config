@@ -7,11 +7,13 @@ import sys
 import time
 from pathlib import Path
 
+from websockets.exceptions import WebSocketException
 from websockets.sync.client import unix_connect
 
 HOME = Path.home()
 SOCKET = HOME / ".codex/app-server-control/app-server-control.sock"
 GRANTS = HOME / ".config/codex-dot/threads"
+MAX_GRANT_BYTES = 16384
 THREAD_ID = re.compile(r"[a-zA-Z0-9_-]{1,100}")
 METHODS = ("thread/list", "thread/loaded/list", "thread/read")
 
@@ -21,12 +23,16 @@ def grants():
         fd = os.open(GRANTS, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     except FileNotFoundError:
         return set()
-    with os.fdopen(fd, encoding="ascii") as stream:
+    with os.fdopen(fd, "rb") as stream:
         st = os.fstat(fd)
         if (not stat.S_ISREG(st.st_mode) or st.st_uid != os.getuid()
-                or st.st_mode & 0o077 or st.st_size > 16384):
+                or st.st_mode & 0o077 or st.st_size > MAX_GRANT_BYTES):
             raise PermissionError
-        ids = set(stream.read(16385).split())
+        # Never interpret a truncated ID if the file grows during the read.
+        data = stream.read(MAX_GRANT_BYTES + 1)
+        if len(data) != st.st_size:
+            raise PermissionError
+        ids = set(data.decode("ascii").split())
         if len(ids) > 100 or not all(map(THREAD_ID.fullmatch, ids)):
             raise PermissionError
         return ids
@@ -113,7 +119,8 @@ def main():
             reply = {"id": seq, "result": dispatch(req)}
         except (PermissionError, json.JSONDecodeError, UnicodeError, RecursionError):
             reply = {"id": seq, "error": {"code": -32600, "message": "Request denied"}}
-        except Exception:
+        except (OSError, WebSocketException, ValueError, TypeError, KeyError,
+                AttributeError, OverflowError):
             reply = {"id": seq, "error": {"code": -32000, "message": "Unavailable"}}
         print(json.dumps(reply), flush=True)
         time.sleep(0.1)
