@@ -3,6 +3,7 @@ lib:
 let
   inherit (import ./theme.nix) borderWidth colors cursor font fontDescription;
   rgb = hex: map (i: lib.fromHexString (builtins.substring i 2 hex)) [ 0 2 4 ];
+  rgbCsv = builtins.mapAttrs (_: hex: lib.concatMapStringsSep "," toString (rgb hex)) colors;
   bind = import ./keys.nix;
   keyNames = {
     Mod = "Win";
@@ -25,6 +26,7 @@ let
     borderWidth = toString borderWidth;
     upper = builtins.mapAttrs (_: lib.toUpper) colors;
     rgb = builtins.mapAttrs (_: hex: lib.concatMapStringsSep ";" toString (rgb hex)) colors;
+    inherit rgbCsv;
   };
 in
 path:

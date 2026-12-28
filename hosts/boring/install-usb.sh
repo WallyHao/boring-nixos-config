@@ -21,12 +21,9 @@ check_disk() {
 }
 check_disk
 if (( EUID != 0 )); then
-    [[ $# == 1 && $1 == --remove-ember ]] || die 'Use bash install-usb.sh --remove-ember to install Boring and remove Ember.'
+    [[ $# == 1 && $1 == --remove-ember ]] || die 'Use bash hosts/boring/install-usb.sh --remove-ember to install Boring and remove Ember.'
     [[ $(id -un) == wallyhao && -t 0 ]] || die 'Run interactively as wallyhao'
-    cd "$(dirname "$(realpath "$0")")"
-    export XDG_CACHE_HOME=$HOME/Documents/Codex/2026-12-23/wo/work/cache
-    export TMPDIR=$XDG_CACHE_HOME/tmp
-    mkdir -p "$XDG_CACHE_HOME" "$TMPDIR"
+    cd "$(dirname "$(realpath "$0")")/../.."
     # Keep the system rooted until the privileged install finishes.
     build_dir=$(mktemp -d)
     trap 'rm -f -- "$build_dir/system"; rmdir -- "$build_dir"' EXIT
@@ -39,7 +36,7 @@ if (( EUID != 0 )); then
         udisksctl unmount --block-device "$(readlink -e "$data")"
     fi
     [[ -z $(lsblk -dnro MOUNTPOINTS "$data") ]] || die 'Close external files and unmount EMBER_SYSTEM first.'
-    sudo unshare --mount --propagation private -- bash "$PWD/install-usb.sh" "$system"
+    sudo unshare --mount --propagation private -- bash "$PWD/hosts/boring/install-usb.sh" "$system"
     exit 0
 fi
 export PATH=/run/current-system/sw/bin

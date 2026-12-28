@@ -172,7 +172,28 @@
         "nixos-cli": "nixos-cli",
         "nixpkgs": "nixpkgs",
         "preservation": "preservation",
+        "rscode": "rscode",
         "sops-nix": "sops-nix"
+      }
+    },
+    "rscode": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798161815,
+        "narHash": "sha256-Mu5hhAE+TtrzuViW/FLfwmSr092XofqGgGjDB6VOHCs=",
+        "owner": "rokartur",
+        "repo": "rscode",
+        "rev": "dafea1fcdf7d9282d90fbd74d361bcbfd6827402",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rokartur",
+        "repo": "rscode",
+        "type": "github"
       }
     },
     "sops-nix": {

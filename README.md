@@ -15,6 +15,7 @@ NixOS Flakes　·　Home Manager　·　niri　·　Zenwritten
 | 要做的事 | 快捷键 |
 | :--- | :--- |
 | 打开终端 / 搜索命令 | `Win + Enter` / `Win + D` |
+| 搜索剪贴板历史 | `Win + V` |
 | 打开文件管理器 / Chromium | `Win + E` / `Win + B` |
 | 快速设置 / MetaCubeXD | `Win + T` / `Win + P` |
 | 查看全部快捷键 / 关闭面板 | `Win + Shift + /` / `Esc` |
@@ -28,7 +29,7 @@ NixOS Flakes　·　Home Manager　·　niri　·　Zenwritten
 | 锁屏 / 关闭显示器 | `Win + Alt + L` / `Win + Shift + P` |
 | 退出桌面会话 | `Win + Shift + E` |
 
-快速设置只在打开时运行。可调音量和亮度、查看电池与 `/persist` 剩余空间、切换勿扰模式、搜索剪贴板历史或启动 btop。没有背光设备时，亮度项保留并置灰。网络连接单独用 `nmtui` 管理。
+快速设置只在打开时运行。可调音量和亮度、查看电池与 `/persist` 剩余空间、切换勿扰模式、搜索剪贴板历史或启动 btop。没有背光设备时，亮度项保留并置灰。Network 旁的 Manage 会在 Foot 中打开 `nmtui`。History 和 `Win + V` 共用同一个 Rofi 列表，按 Esc 取消会保留当前剪贴板。
 
 空闲 5 分钟锁屏，10 分钟关闭显示器，笔记本合盖挂起。应用可以阻止空闲计时。挂起时请保持硬盘连接。
 
@@ -36,15 +37,20 @@ NixOS Flakes　·　Home Manager　·　niri　·　Zenwritten
 
 | 应用 | 启动方式 | 使用说明 |
 | :--- | :--- | :--- |
-| [Pulsar](home/pulsar.nix) | `pulsar .`、`pulsar 文件.pdf` | 内置 PDF Viewer 插件，可拖动标签页到编辑区右侧并排查看。 |
+| [RSCode](home/rscode.nix) | `rscode .` | 在当前项目打开编辑器，首次使用 Maple Mono NF CN 和桌面深色配色。 |
+| [Zathura](home/zathura.nix) | `zathura 文件.pdf` | 默认 PDF 查看器。界面跟随 Boring 配色与 Maple Mono NF CN，文档保留原色。 |
 | [Oh My Pi](home/omp.nix) | `omp` | 在项目目录启动，或在启动器中选择 `omp`。首次运行时配置模型提供方。 |
 | [Codex CLI](home/codex.nix) | `codex` | 先解锁并确认 Mihomo 正常，首次使用运行 `codex login`。 |
 | [GitHub CLI](home/github.nix) | `gh api user --jq .login` | 解锁后检查当前 GitHub 账号，HTTPS Git 也使用此凭据。 |
 | Steam | 启动器中选择 `steam` | 首次运行等待客户端更新并登录。默认游戏库随家目录持久化。 |
 
-Pulsar、Oh My Pi 和桌面共用[配色表](config/base16.nix)。Pulsar 首次启动使用 Maple Mono NF CN，字号比 Foot 小 1px。编辑器和 PDF 工具栏跟随桌面配色，文档保留原色。当前 Pulsar 使用已停止维护的 Electron 32，请只打开可信文件。
+RSCode 使用[上游 Nix 包](https://github.com/rokartur/rscode)，由 flake.lock 固定版本。首次启动前，Home Manager 根据[桌面配色](config/base16.nix)生成 `~/.rscode/User/settings.json`。已有设置会保留，可在编辑器中继续修改。
 
-AI 工具的登录信息和会话保留在仓库外。
+RSCode 通过 XWayland 启动，与 Foot 共用 [主题字号](config/theme.nix) `font.pixels`（当前为 22px）。编辑器和内置终端的基础字号保持 13px。启动脚本将主题字号除以 13，再乘以 Niri 当前屏幕的缩放比例，侧栏和菜单同步缩放。切换到缩放比例不同的屏幕后，需完全退出并重新启动 RSCode。
+
+当前 RSCode 1.151.0.5 的布局补丁仅适用于 x86_64 Linux，升级后自动停用。升级时检查窗口顶部是否重新出现空白。RSCode 由 Niri 管理标题栏，默认保留文件树、标签页和状态栏。`Ctrl+Shift+E` 开合文件树，`Ctrl+Shift+X` 开合插件面板。交替按这两个快捷键可直接切换面板。按 `Alt` 临时显示菜单。先按 `Ctrl+K`，松开后按 `Z` 可切换专注模式，隐藏侧栏、标签和状态栏，保留行号和 Niri 窗口布局。
+
+`codex-shared` 连接用户服务提供的本地共享会话，普通 `codex` 独立运行。AI 工具的登录信息和会话保留在仓库外。
 
 桌面默认使用核显。需要独显的游戏可在 Steam 启动选项中填入以下内容。系统未额外开放远程畅玩和局域网传输端口。
 
@@ -54,7 +60,7 @@ __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia %command%
 
 ## 网络代理
 
-按 **Win + P** 打开 MetaCubeXD，在 **Proxies** 中为 **Proxy** 选择节点。关闭面板后 Mihomo 继续运行。订阅每天刷新，服务重启后节点选择和缓存可能重置。
+按 **Win + P** 打开 MetaCubeXD，在 **Proxies** 中为 **Proxy** 选择节点。关闭面板后 Mihomo 继续运行。订阅每天刷新，每半小时检查订阅是否需要写入加密缓存，缺少订阅且下载失败时每两分钟重试。服务重启后节点选择可能重置。
 
 Mihomo 在规则模式下直连南科大 `sustech.edu.cn` 及其所有子域名、[常用系统](https://www.sustech.edu.cn/zh/common-systems.html)中的雨课堂和化学品管理平台，以及[微信文件传输助手](https://filehelper.weixin.qq.com/)的网页、登录、文件传输和静态资源域名。具体规则见 [mihomo.nix](home/mihomo.nix)。
 
@@ -63,6 +69,7 @@ Mihomo 在规则模式下直连南科大 `sustech.edu.cn` 及其所有子域名�
 | Chromium | 外网走 `127.0.0.1:7890`，代理不可用时外网访问失败。回环、私网和链路本地 IP、单段主机名及本地域名直连。 |
 | Codex CLI | 启动时设置 HTTP 和 HTTPS 代理，排除本机回环地址。子进程可能继承这些变量。 |
 | Steam、steam-run | 使用 Mihomo 访问社区和商店。支持 `no_proxy` 的客户端直连本机、`steamcontent.com` 和 `steamserver.net`。游戏可能继承这些变量。 |
+| Nix、nixos-cli | `nix` 与 `nixos` wrapper 设置 HTTP 和 HTTPS 代理，排除本机回环地址；`nixos apply` 提权时保留代理变量。 |
 | Oh My Pi、其他终端程序 | 默认不设置代理。没有全局代理、DNS 覆盖或 TUN。 |
 
 Chromium 按地址栏中的主机名判断绕过规则，包含 `.localhost`、`.local` 和 `.home.arpa`。普通域名即使解析到内网地址，也可能先交给代理。
@@ -108,9 +115,9 @@ gh api user --jq .login
 
 | 想调整的内容 | 修改位置 | 生效范围 |
 | --- | --- | --- |
-| 基础配色 | [base16.nix](config/base16.nix) | 16 个不带 `#` 的色值。桌面、终端、编辑器和浏览器共用。 |
+| 基础配色 | [base16.nix](config/base16.nix) | 16 个不带 `#` 的色值。桌面、终端、编辑器、PDF 查看器和浏览器共用。 |
 | 字体与补充色 | [theme.nix](config/theme.nix) | `font.family`、`font.points`、`font.pixels` 分开设置。保留 Foot 的亮色和启动器、工作区的灰色选中背景。 |
-| 代理 | [proxy.nix](config/proxy.nix) | Mihomo 监听端口、面板地址、Chromium、Codex 与 Steam 各自的绕过规则。 |
+| 代理 | [proxy.nix](config/proxy.nix) | Mihomo 监听端口、面板地址、Chromium、Codex、Nix 与 Steam 各自的绕过规则。 |
 | 单项快捷键 | [keys.nix](config/keys.nix) | niri、快捷键面板和顶栏解锁提示共用。比如修改 `unlock` 会同时更新这三处。 |
 | 快捷键动作与组合 | [config.kdl](config/niri/config.kdl) · [shortcuts.py](config/shortcuts/shortcuts.py) | 直接查看或修改原始命令。方向、数字、滚轮及硬件键以成组方式展示，改动时同步检查面板文字。 |
 
@@ -144,7 +151,7 @@ cd ~/Workspace/boring-nixos-config
 bash update-usb.sh
 ```
 
-脚本自动卸载桌面挂载，核对目标盘并更新外置引导，保留上一代。首次更新会记录 SSH 主机公钥。看到 `Safe to disconnect` 后再拔盘。请勿在内置系统上直接切换到 Boring 配置。
+脚本沿用当前用户的 Nix 缓存并离线构建。如果缺少依赖，先联网运行下方的系统构建命令。脚本自动卸载桌面挂载，核对目标盘并更新外置引导，保留上一代。首次更新会记录 SSH 主机公钥。看到 `Safe to disconnect` 后再拔盘。请勿在内置系统上直接切换到 Boring 配置。
 
 ### 通过 SSH 维护
 
@@ -187,8 +194,18 @@ nvidia-smi
 Home Manager 在家目录下创建 Documents、Downloads、Pictures 和 Workspace。XDG 项目目录指向 `~/Workspace`，Niri 截图保存到 `~/Pictures/Screenshots`。系统重建不清理用户自行创建的目录。
 
 - 顶栏左侧显示 ଘ(੭ˊ꒳ˋ)੭✧ 和工作区，当前工作区使用灰底和暖橙色文字。右侧日期与星期使用灰色，时钟使用柔和的青色。
-- `Win + D` 打开底部命令栏。列表忽略隐藏文件和单独的 `[`，最近选择的 50 个程序优先。缓存位于 `~/.cache/rofi/commands`，只记录程序名。支持引号包围的参数，不执行管道或命令替换。
+- `Win + D` 打开底部命令栏。列表忽略隐藏文件和单独的 `[`，最近选择的 50 个程序优先。缓存位于 `~/.cache/rofi/commands`，只记录程序名。支持引号包围的参数，不执行管道或命令替换。选择 `nvim`、`btop`、`nmtui`、`omp`、`codex` 或 `codex-shared` 时自动打开 Foot。
 - Zsh 以灰色显示上级目录，暖橙色突出当前位置。eza 用灰蓝色显示目录名，灰色显示日期。路径最多占半行、上限 56 列，过长时从左侧省略。上一条命令失败后箭头变红。
+
+### 终端常用操作
+
+| 命令或按键 | 用途 |
+| --- | --- |
+| `ls` | eza 一层详细树，目录优先。需要系统原生输出时用 `command ls`。 |
+| `l`、`ll` | eza 简约树，默认一层。`ll 3 src` 展开 src 下三层。 |
+| `lt`、`la` | `lt` 默认展开五层，可指定深度。`la` 显示一层，含隐藏文件和详细信息。 |
+| `Ctrl + T` | 在当前目录搜索文件，用 bat 预览前 150 行，选中后插入命令行。 |
+| `fo` | 搜索当前目录下的文件，用默认应用打开。 |
 
 ## 仓库导航
 
@@ -209,7 +226,7 @@ nix flake check
 
 日常构建直接打印 Nix Store 路径，避免在仓库根目录生成 `result`。需要保留构建结果时，可将 `--no-link` 换成 `--out-link "$HOME/.cache/boring-system"`。USB 安装和更新脚本会在临时目录创建链接，退出时自动清理。
 
-便携配置测试检查微码、显卡与网卡驱动、渲染设备选择规则和移动盘挂载。账户测试验证改密和重启持久化。桌面测试通过虚拟机内的 Weston 提供嵌套显示，检查 greetd、niri、用户服务、foot、Rofi 和锁屏。Weston 只用于测试。虚拟机不覆盖物理显卡、固件引导、无线网络、真实密码库或合盖唤醒。
+便携配置测试检查微码、显卡与网卡驱动、渲染设备选择规则和移动盘挂载。账户测试验证改密和重启持久化。桌面测试通过虚拟机内的 Weston 提供嵌套显示，检查 greetd、niri、用户服务、Zsh 树状命令、Foot、快速设置、Rofi、剪贴板和锁屏。Weston 只用于测试。虚拟机不覆盖物理显卡、固件引导、无线网络、真实密码库或合盖唤醒。
 
 参考 [niri 26.04 默认按键](https://github.com/niri-wm/niri/blob/v26.04/resources/default-config.kdl)、[Zenwritten Dark](https://github.com/zenbones-theme/zenbones.nvim/blob/main/extras/foot/zenwritten_dark.ini) 与 [Koru 的 btop 配色方法](https://github.com/WallyHao/koru-nixos-dotfiles/blob/b276a4a61197b7831fbbe2e44af418a3b19ae768/home/btop.nix)。
 
@@ -225,7 +242,7 @@ nix flake check
 
 ```sh
 cd ~/Workspace/boring-nixos-config
-bash install-usb.sh --remove-ember
+bash hosts/boring/install-usb.sh --remove-ember
 ```
 
 **此操作会删除外置盘上 Ember 的旧系统和原家目录。** 脚本只用于本机这一次迁移。它会尝试卸载桌面自动挂载的 EMBER_SYSTEM，若目录正在使用则停止。它先构建系统，核对 USB 设备身份，再通过本机 sudo 请求授权。第二次密码提示来自目标系统的 passwd，请输入两次新密码。不要把密码写进命令、配置或聊天。

@@ -4,18 +4,9 @@ let
   runtime = "/run/user/1000/gh";
   hasToken = builtins.pathExists ../secrets/development.yaml;
   token = config.sops.placeholder.github-token;
-  session = {
-    GH_CONFIG_DIR = runtime;
-    SOPS_AGE_KEY_FILE = config.sops.age.keyFile;
-    SOPS_EDITOR = "nvim -u NONE -i NONE -n -c 'set noswapfile noundofile nobackup nowritebackup'";
-  };
 in
 {
-  # Foot, SSH shells and desktop services get paths only. No global GH_TOKEN.
-  home.sessionVariables = session;
-  systemd.user.sessionVariables = session;
-  home.file.".zshenv".text = lib.concatStringsSep "\n"
-    (lib.mapAttrsToList (name: value: "export ${name}=${lib.escapeShellArg value}") session);
+  home.sessionVariables.GH_CONFIG_DIR = runtime;
 
   xdg.configFile."git/config".text = ''
     [user]

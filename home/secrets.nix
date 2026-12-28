@@ -1,11 +1,8 @@
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 let
-  # Boring's only desktop account has a fixed UID (nixos/users.nix).
-  key = "/run/user/1000/age/keys.txt";
   wifi = "7bef643d-fa4a-441d-8157-8f8f2cbd99fe";
   nmcli = "${pkgs.networkmanager}/bin/nmcli";
   hasNetwork = builtins.pathExists ../secrets/network.yaml;
-  hasServices = builtins.pathExists ../secrets/services.yaml;
   prompt = pkgs.callPackage ./age-prompt.nix { };
   unlock = pkgs.writeShellScript "age-unlock" ''
     set -euo pipefail
@@ -14,7 +11,6 @@ let
     export PATH=${
       lib.makeBinPath [
         pkgs.coreutils
-        pkgs.age
         pkgs.systemd
         pkgs.gnugrep
       ]
@@ -38,11 +34,6 @@ let
       read -r
       exit 1
     }
-    if ! age-keygen -y "$tmp" | grep -Fxq -f recipient.txt; then
-      echo 'Identity does not match the configured recipient. Press Enter to close.'
-      read -r
-      exit 1
-    fi
     mv "$tmp" "$dir/keys.txt"
     if ! systemctl --user restart sops-nix.service; then
       rm -f "$dir/keys.txt"
@@ -62,35 +53,33 @@ let
   '';
 in
 {
-  sops = {
-    age.keyFile = key;
-    defaultSymlinkPath = "%r/secrets";
-    defaultSecretsMountPoint = "%r/secrets.d";
-    secrets =
-      lib.optionalAttrs hasNetwork {
-        wifi = {
-          sopsFile = ../secrets/network.yaml;
-          mode = "0400";
-        };
-      }
-      // lib.optionalAttrs hasServices {
-        # Non-sensitive marker used to verify that the identity can decrypt the store.
-        verification = {
-          sopsFile = ../secrets/services.yaml;
-          mode = "0400";
-        };
-      };
+  home.sessionVariables = {
+    SOPS_AGE_KEY_FILE = config.sops.age.keyFile;
+    SOPS_EDITOR = "nvim -u NONE -i NONE -n -c 'set noswapfile noundofile nobackup nowritebackup'";
   };
 
-  systemd.user.services = lib.mkIf (hasNetwork || hasServices) {
+  sops = {
+    age.keyFile = "/run/user/1000/age/keys.txt";
+    defaultSymlinkPath = "%r/secrets";
+    defaultSecretsMountPoint = "%r/secrets.d";
+    secrets.verification = {
+      sopsFile = ../secrets/services.yaml;
+      mode = "0400";
+    };
+    secrets.wifi = lib.mkIf hasNetwork {
+      sopsFile = ../secrets/network.yaml;
+      mode = "0400";
+    };
+  };
+
+  systemd.user.services = {
     age-unlock = {
       Unit = {
         Description = "Unlock age identity in Foot";
         After = [ "niri.service" ];
-        ConditionPathExists = [
-          "%h/.config/sops/age/keys.txt.age"
-          "!%t/age/keys.txt"
-        ];
+        ConditionPathExists = "%h/.config/sops/age/keys.txt.age";
+        # Match Waybar. Either missing file must allow a new unlock.
+        ConditionFileNotEmpty = [ "|!%t/age/keys.txt" "|!%t/secrets/verification" ];
       };
       Service = {
         Type = "simple";
@@ -106,7 +95,9 @@ in
         UMask = "0077";
         LimitCORE = 0;
         RemainAfterExit = true;
-        ExecStartPost = lib.mkIf hasNetwork "-${pkgs.systemd}/bin/systemctl --user --no-block start wifi-after-unlock.service";
+        ExecStartPost = [
+          "-${pkgs.systemd}/bin/systemctl --user kill --kill-whom=main --signal=RTMIN+8 waybar.service"
+        ] ++ lib.optional hasNetwork "-${pkgs.systemd}/bin/systemctl --user --no-block start wifi-after-unlock.service";
       };
     };
     wifi-after-unlock = lib.mkIf hasNetwork {

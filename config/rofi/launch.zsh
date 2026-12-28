@@ -31,10 +31,8 @@ if [[ $name == metacubexd || -n ${commands[$name]-} ]]; then
         fi
     )
 fi
-if [[ $name == metacubexd ]]; then
-    exec systemctl --user start --no-block metacubexd.service
-fi
-if [[ $name == omp ]]; then
-    exec footclient -- "${args[@]}"
-fi
-exec -- "${args[@]}"
+case $name in
+    metacubexd) exec systemctl --user start --no-block metacubexd.service ;;
+    btop|nmtui|nvim|omp|codex|codex-shared) exec footclient -- "${args[@]}" ;;
+    *) exec -- "${args[@]}" ;;
+esac

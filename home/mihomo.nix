@@ -27,9 +27,10 @@ let
       # Never pass the controller token as a command argument or log the reply.
       printf 'Authorization: Bearer %s\n' "$(cat "$XDG_RUNTIME_DIR/secrets/mihomo-controller")" |
         curl -q --noproxy '*' -fs --max-time 25 --header @- -X PUT -o /dev/null \
-          '${proxy.dashboard}/providers/proxies/Subscription' || exit 0
+          '${proxy.dashboard}/providers/proxies/Subscription'
+      test -s "$live"
     fi
-    test -s "$live" && test "$live" -nt "$cache" || exit 0
+    test "$live" -nt "$cache" || exit 0
     mkdir -p "$(dirname "$cache")"
     tmp=$(mktemp "$cache.XXXXXX")
     trap 'rm -f "$tmp"' EXIT
@@ -42,6 +43,18 @@ let
     allow-lan: false
     external-controller: ${proxy.controller}
     secret: "${controller}"
+    dns:
+      enable: true
+      use-hosts: true
+      default-nameserver:
+        - 223.5.5.5
+        - 119.29.29.29
+      nameserver:
+        - system
+      # Subscription nodes use provider-internal hostnames resolved by its own DNS.
+      nameserver-policy:
+        +.v51124-3.qpon: tcp://39af9d0e2823915e8a8b160fbfdf9bcdb5b4720c.9fe06a.fyi:8080
+        +.v51124-3a.qpon: tcp://39af9d0e2823915e8a8b160fbfdf9bcdb5b4720c.9fe06a.fyi:8080
     tun:
       enable: false
       stack: mixed
@@ -109,7 +122,7 @@ in
     Install.WantedBy = [ "mihomo.service" ];
     Timer = {
       OnActiveSec = "20s";
-      OnUnitInactiveSec = "2min";
+      OnUnitInactiveSec = "30min";
       AccuracySec = "5s";
     };
   };
@@ -124,6 +137,8 @@ in
     Service = {
       Type = "oneshot";
       ExecStart = refresh;
+      Restart = "on-failure";
+      RestartSec = "2min";
       LimitCORE = 0;
       StandardOutput = "null";
       StandardError = "null";

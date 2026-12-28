@@ -5,9 +5,9 @@
   ...
 }:
 let
-  inherit (import ../config/theme.nix) colors;
   render = import ../config/render.nix lib;
   files = [
+    "foot/foot.ini"
     "niri/config.kdl"
     "waybar/config.jsonc"
     "waybar/style.css"
@@ -56,31 +56,9 @@ in
   xdg.configFile = lib.genAttrs files (name: {
     text = render (../config + "/${name}");
   }) // {
-    "foot/foot.ini".text = render ../config/foot/foot.ini + ''
-      [colors-dark]
-      background=${colors.base00}
-      foreground=${colors.base05}
-      regular0=${colors.base00}
-      regular1=${colors.base08}
-      regular2=${colors.base0B}
-      regular3=${colors.base09}
-      regular4=${colors.base0D}
-      regular5=${colors.base0E}
-      regular6=${colors.base0C}
-      regular7=${colors.base05}
-      bright0=${colors.base02}
-      bright1=${colors.brightRed}
-      bright2=${colors.brightGreen}
-      bright3=${colors.base0A}
-      bright4=${colors.brightBlue}
-      bright5=${colors.brightMagenta}
-      bright6=${colors.brightCyan}
-      bright7=${colors.base07}
-      selection-background=${colors.base02}
-      selection-foreground=${colors.base07}
-    '';
     "swaylock/config".text = render ../config/swaylock/config + "image=${lockImage}\n";
   };
+  xdg.mimeApps.enable = true;
   xdg.mimeApps.defaultApplications."inode/directory" = "org.gnome.Nautilus.desktop";
   xdg.userDirs = {
     enable = true;

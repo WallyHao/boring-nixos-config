@@ -1,12 +1,18 @@
-{ pkgs, lib, ... }:
+{ config, pkgs, lib, ... }:
 let
+  session = {
+    inherit (config.home.sessionVariables) GH_CONFIG_DIR SOPS_AGE_KEY_FILE SOPS_EDITOR;
+  };
   render = import ../config/render.nix lib;
 in
 {
   imports = [
     ./packages.nix
+    ./codex-shared.nix
     ./omp.nix
-    ./pulsar.nix
+    ./rscode.nix
+    ./nix.nix
+    ./zathura.nix
     ./mihomo.nix
     ./appearance.nix
     ./chromium.nix
@@ -16,6 +22,10 @@ in
   ];
 
   home.stateVersion = "26.11";
+  # Foot, SSH shells and desktop services get paths only. No global GH_TOKEN.
+  systemd.user.sessionVariables = session;
+  home.file.".zshenv".text = lib.concatStringsSep "\n"
+    (lib.mapAttrsToList (name: value: "export ${name}=${lib.escapeShellArg value}") session);
   xdg.enable = true;
   xdg.configFile."autostart/org.fcitx.Fcitx5.desktop".text = ''
     [Desktop Entry]
@@ -31,6 +41,11 @@ in
     "${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh";
   xdg.configFile."zsh/highlighting.zsh".source =
     "${pkgs.zsh-syntax-highlighting}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh";
+  # GPUI updates the XIM cursor position on preedit callbacks. RSCode's
+  # Linux terminal only draws committed text, so keep pinyin in the popup.
+  xdg.configFile."fcitx5/conf/xim.conf".text = "UseOnTheSpot=True\n";
+  xdg.configFile."fcitx5/conf/rime.conf".text = "PreeditMode=Commit preview\n";
+
   # Match the Rime schema indicator even before a session is active.
   xdg.dataFile."fcitx5/inputmethod/rime.conf".text = ''
     [InputMethod]

@@ -1,4 +1,4 @@
-{ home-manager, sops-nix }:
+{ home-manager, sops-nix, rscode }:
 {
   name = "boring-desktop";
   # The desktop module sets a narrow license allowlist for Steam.
@@ -39,6 +39,7 @@
       initialPassword = "test-only";
     };
     home-manager.sharedModules = [ sops-nix.homeManagerModules.sops ];
+    home-manager.extraSpecialArgs = { inherit rscode; };
     home-manager.users.wallyhao = import ../home/home.nix;
     environment.sessionVariables.LIBGL_ALWAYS_SOFTWARE = "1";
     system.stateVersion = "26.11";

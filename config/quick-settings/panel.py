@@ -1,7 +1,6 @@
 """On-demand controls for the Boring desktop."""
 import re
 import shutil
-import socket
 import subprocess as sp
 from pathlib import Path
 
@@ -9,7 +8,7 @@ import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-from gi.repository import Gdk, Gio, GLib, Gtk, Pango
+from gi.repository import Gdk, Gio, GLib, Gtk
 
 SINK = "@DEFAULT_AUDIO_SINK@"
 DND = "do-not-disturb"
@@ -44,10 +43,9 @@ def read(path):
         return ""
 
 
-def command(*args, data=None, capture=True):
+def command(*args):
     try:
-        return sp.run(args, input=data, stdout=sp.PIPE if capture else sp.DEVNULL,
-                      stderr=sp.DEVNULL, timeout=2, check=True).stdout or b""
+        return sp.run(args, stdout=sp.PIPE, stderr=sp.DEVNULL, timeout=2, check=True).stdout
     except (OSError, sp.SubprocessError):
         return None
 
@@ -133,28 +131,48 @@ class Panel(Gtk.ApplicationWindow):
 
     def key(self, _, event):
         focus = self.get_focus()
-        if isinstance(focus, Gtk.SearchEntry) and event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
-            focus.emit("activate")
-            return True
         if isinstance(focus, Gtk.Button) and event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_space):
             focus.clicked()
             return True
         if event.keyval == Gdk.KEY_Escape:
-            self.home() if self.history else self.close()
+            self.close()
             return True
         return False
 
-    def page(self, history):
-        self.history = history
-        for child in self.body.get_children():
-            child.destroy()
+    def home(self):
         header = Gtk.Box()
-        header.pack_start(label("Clipboard" if history else "Quick Settings", "title"), True, True, 0)
-        header.add(button("Back" if history else "Close", self.home if history else self.close))
+        header.pack_start(label("Quick Settings", "title"), True, True, 0)
+        header.add(button("Close", self.close))
         self.body.add(header)
         self.error = label("", "error")
         self.error.set_no_show_all(True)
         self.body.add(self.error)
+
+        add = self.body.add
+        self.section("Controls")
+        self.volume = Level("Volume", ["wpctl", "set-volume", "-l", "1.0", SINK])
+        self.mute = button("Mute", lambda: self.run("wpctl", "set-mute", SINK, "toggle"))
+        self.volume.add(self.mute)
+        add(self.volume)
+        self.light = next((p for p in sorted(Path("/sys/class/backlight").glob("*"))
+                           if int(read(p / "max_brightness") or 0) > 0), None)
+        args = ["brightnessctl", "-d", self.light.name, "set"] if self.light else None
+        self.brightness = Level("Brightness", args, 1)
+        add(self.brightness)
+        self.power = label("", "value")
+        add(line("Battery", self.power))
+        self.section("Desktop")
+        self.dnd = button("", lambda: self.run("makoctl", "mode", "-t", DND))
+        add(line("Notifications", self.dnd, button("Dismiss all", lambda: self.run("makoctl", "dismiss", "-a"))))
+        add(line("Clipboard", button("History", lambda: self.launch("boring-clipboard"))))
+        self.section("System")
+        self.disk = label("", "value")
+        add(line("Storage", self.disk, button("Files", lambda: self.launch("nautilus", "--new-window", str(Path.home())))))
+        add(line("Network", button("Manage", lambda: self.launch("footclient", "--", "nmtui"))))
+        add(line("Processes", button("Monitor", lambda: self.launch("footclient", "--", "btop"))))
+        self.refresh()
+        self.show_all()
+        self.volume.scale.grab_focus()
 
     def fail(self, message):
         self.error.set_text(message)
@@ -178,39 +196,7 @@ class Panel(Gtk.ApplicationWindow):
         row.pack_start(Gtk.Separator(valign=Gtk.Align.CENTER), True, True, 0)
         self.body.add(row)
 
-    def home(self):
-        self.page(False)
-        add = self.body.add
-        self.section("Controls")
-        self.volume = Level("Volume", ["wpctl", "set-volume", "-l", "1.0", SINK])
-        self.mute = button("Mute", lambda: self.run("wpctl", "set-mute", SINK, "toggle"))
-        self.volume.add(self.mute)
-        add(self.volume)
-        self.light = next((p for p in sorted(Path("/sys/class/backlight").glob("*"))
-                           if int(read(p / "max_brightness") or 0) > 0), None)
-        args = ["brightnessctl", "-d", self.light.name, "set"] if self.light else None
-        self.brightness = Level("Brightness", args, 1)
-        add(self.brightness)
-        self.power = label("", "value")
-        add(line("Battery", self.power))
-        self.section("Desktop")
-        self.dnd = button("", lambda: self.run("makoctl", "mode", "-t", DND))
-        add(line("Notifications", self.dnd, button("Dismiss all", lambda: self.run("makoctl", "dismiss", "-a"))))
-        add(line("Clipboard", button("History", self.clipboard)))
-        self.section("System")
-        self.disk = label("", "value")
-        add(line("Storage", self.disk, button("Files", lambda: self.launch("nautilus", "--new-window", str(Path.home())))))
-        self.memory = label("", "value")
-        self.uptime = label("", "hint")
-        add(line("Memory", self.memory))
-        add(line(socket.gethostname(), self.uptime, button("Monitor", lambda: self.launch("foot", "-T", "System", "btop"))))
-        self.refresh()
-        self.show_all()
-        self.volume.scale.grab_focus()
-
     def refresh(self):
-        if self.history:
-            return True
         audio = command("wpctl", "get-volume", SINK) or b""
         match = re.search(rb"Volume: ([0-9.]+)", audio)
         self.volume.set_sensitive(bool(match))
@@ -231,48 +217,7 @@ class Panel(Gtk.ApplicationWindow):
         self.dnd.set_label("DND on" if DND.encode() in (modes or b"").split() else "DND off")
         disk = shutil.disk_usage("/persist")
         self.disk.set_text(f"{disk.free / 2**30:.0f} / {disk.total / 2**30:.0f} GiB free")
-        mem = dict(re.findall(r"^(MemTotal|MemAvailable):\s+(\d+)", read("/proc/meminfo"), re.M))
-        total, free = int(mem["MemTotal"]), int(mem["MemAvailable"])
-        self.memory.set_text(f"{(total-free)/2**20:.1f} / {total/2**20:.1f} GiB used")
-        minutes = int(float(read("/proc/uptime").split()[0])) // 60
-        self.uptime.set_text(f"Up {minutes//60}h {minutes%60}m")
         return True
-
-    def clipboard(self):
-        self.page(True)
-        search = Gtk.SearchEntry(placeholder_text="Search recent items")
-        self.body.add(search)
-        items = Gtk.ListBox()
-        self.body.add(items)
-        rows = command("cliphist", "list")
-        if rows is None:
-            self.fail("Could not read clipboard history")
-        for raw in (rows or b"").split(b"\n"):
-            key, sep, preview = raw.partition(b"\t")
-            if not sep or not key.isdigit():
-                continue
-            row = Gtk.ListBoxRow()
-            row.raw = raw
-            title = label(preview.decode(errors="replace"))
-            title.set_ellipsize(Pango.EllipsizeMode.END)
-            row.add(title)
-            items.add(row)
-        items.set_placeholder(label("No items", "hint"))
-        items.set_filter_func(lambda row: search.get_text().casefold() in row.get_child().get_text().casefold())
-        search.connect("changed", lambda _: items.invalidate_filter())
-        items.connect("row-activated", lambda _, row: self.copy(row))
-        search.connect("activate", lambda _: self.copy(next((r for r in items if r.get_child_visible()), None)))
-        self.show_all()
-        search.grab_focus()
-
-    def copy(self, row):
-        if row is None:
-            return
-        data = command("cliphist", "decode", data=row.raw)
-        if data is None or command("wl-copy", data=data, capture=False) is None:
-            self.fail("Could not copy this item")
-        else:
-            self.close()
 
 
 def activate(app):

@@ -18,7 +18,6 @@ check_disk
 if (( EUID != 0 )); then
     [[ $# == 0 && $(id -un) == wallyhao && -t 0 ]] || die 'Run interactively as wallyhao'
     cd "$(dirname "$(realpath "$0")")"
-    export XDG_CACHE_HOME=$HOME/Documents/Codex/2026-12-23/wo/work/cache
     keydir=/persist/home/wallyhao/.ssh
     [[ -s $keydir/boring_ed25519 && -s $keydir/boring.conf ]]
     cmp nixos/huginn.pub "$keydir/boring_ed25519.pub"

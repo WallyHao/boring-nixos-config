@@ -9,6 +9,7 @@ GROUPS = {
     "Applications": [
         ("Terminal", "@{label.terminal}"),
         ("Launcher", "@{label.launcher}"),
+        ("Clipboard history", "@{label.clipboard}"),
         ("Quick settings", "@{label.quickSettings}"),
         ("Unlock secrets", "@{label.unlock}"),
         ("Files", "@{label.files}"),

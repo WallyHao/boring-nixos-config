@@ -48,11 +48,8 @@ in
       "--gtk-version=3"
     ];
   };
-  xdg.mimeApps = {
-    enable = true;
-    defaultApplications = {
-      "x-scheme-handler/http" = "chromium-browser.desktop";
-      "x-scheme-handler/https" = "chromium-browser.desktop";
-    };
+  xdg.mimeApps.defaultApplications = {
+    "x-scheme-handler/http" = "chromium-browser.desktop";
+    "x-scheme-handler/https" = "chromium-browser.desktop";
   };
 }

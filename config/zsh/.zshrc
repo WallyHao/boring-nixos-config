@@ -1,3 +1,8 @@
+# Keep RSCode's X11 scaling local to the editor.
+if [[ -n $BORING_RSCODE_WAYLAND ]]; then
+  export WAYLAND_DISPLAY="$BORING_RSCODE_WAYLAND"
+  unset BORING_RSCODE_WAYLAND GPUI_X11_SCALE_FACTOR
+fi
 [[ $TERM == dumb ]] && return
 HISTFILE=${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history
 HISTSIZE=12000
@@ -32,29 +37,29 @@ RPROMPT=''
 export LESS='-RS'
 
 export EDITOR=nvim
-export SOPS_AGE_KEY_FILE="$XDG_RUNTIME_DIR/age/keys.txt"
-export SOPS_EDITOR="nvim -n -i NONE -u NONE"
 export BAT_THEME='ansi'
 export EZA_COLORS="di=1;38;2;@{rgb.base0D}:ln=37:ex=32:da=90:uu=37:gu=37"
 unalias l ls la ll lt 2>/dev/null
-alias l='eza -T -L 1 --group-directories-first'
+alias l=ll
 alias ls='eza -T -L 1 --long --group-directories-first'
 alias la='eza -T -L 1 -la --group-directories-first'
-ll() {
+function ll lt {
   local depth=1
-  if [[ $1 == <-> ]]; then depth=$1; shift; fi
-  eza -T -L "$depth" --long --group-directories-first "$@"
-}
-lt() {
-  local depth=5
+  [[ $0 == lt ]] && depth=5
   if [[ $1 == <-> ]]; then depth=$1; shift; fi
   eza -T -L "$depth" --group-directories-first "$@"
+}
+fo() {
+  local file
+  IFS= read -r -d "" file < <(fd -0 --type f --hidden --exclude .git | fzf --read0 --print0) || return
+  xdg-open "${file:a}"
 }
 
 [[ -o zle && -t 0 ]] || return
 export FZF_DEFAULT_OPTS='--height=45% --layout=reverse --border=sharp --info=inline --color=dark,fg:-1,bg:-1,fg+:#@{base05},bg+:#@{base02},hl:3,hl+:11,prompt:7,pointer:11,border:8'
 export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
 export FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
+export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=plain --line-range=:150 -- {}'"
 export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
 eval "$(fzf --zsh)"
 eval "$(zoxide init zsh)"

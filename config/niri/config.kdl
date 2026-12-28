@@ -68,6 +68,7 @@ window-rule {
 
 binds {
     @{bind.unlock} repeat=false { spawn "systemctl" "--user" "start" "--no-block" "age-unlock.service"; }
+    @{bind.clipboard} repeat=false { spawn "boring-clipboard"; }
     @{bind.quickSettings} repeat=false { spawn "boring-quick-settings"; }
     @{bind.terminal} { spawn "footclient"; }
     @{bind.launcher} { spawn-sh "zsh -f ~/.config/rofi/launch.zsh"; }

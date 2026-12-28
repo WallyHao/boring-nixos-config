@@ -2,6 +2,7 @@
 {
   # Applications
   unlock = "Mod+U";
+  clipboard = "Mod+V";
   quickSettings = "Mod+T";
   terminal = "Mod+Return";
   launcher = "Mod+D";

@@ -2,7 +2,14 @@
   programs.nixos-cli = {
     enable = true;
     option-cache.enable = false;
-    preserve-env = [ ];
+    preserve-env = [
+      "HTTP_PROXY"
+      "HTTPS_PROXY"
+      "NO_PROXY"
+      "http_proxy"
+      "https_proxy"
+      "no_proxy"
+    ];
     settings = {
       config_location = "/home/wallyhao/Workspace/boring-nixos-config#boring";
       apply.reexec_as_root = true;
