@@ -17,7 +17,7 @@ horibox {
     orientation: horizontal;
     children: [prompt, entry, listview];
     background-color: #@{base00};
-    border: 2px; border-color: #@{base05};
+    border: @{borderWidth}px; border-color: #@{base02};
     border-radius: 12px;
     padding: 2px 8px;
 }
