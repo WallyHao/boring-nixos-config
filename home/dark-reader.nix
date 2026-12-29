@@ -1,15 +1,11 @@
 {
-  fetchurl,
+  callPackage,
   runCommand,
   unzip,
 }:
 let
   colors = import ../config/base16.nix;
-  version = "4.9.137";
-  src = fetchurl {
-    url = "https://github.com/darkreader/darkreader/releases/download/v${version}/darkreader-chrome-mv3.zip";
-    hash = "sha256-ApBw9JNduULhzLou3grlQEmRi5qNcHQdGSGV8Mj6xls=";
-  };
+  inherit ((callPackage ../_sources/generated.nix { }).dark-reader) version src;
 in
 runCommand "dark-reader-${version}" { nativeBuildInputs = [ unzip ]; } ''
   unzip -q ${src} -d "$out"

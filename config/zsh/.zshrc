@@ -33,6 +33,7 @@ _boring_prompt() {
   PROMPT="%F{#@{base03}}%${budget}<…<${parent}%F{11}%B%1~%<<%b%f %(?.%f.%F{9})%(!.#.❯)%f "
 }
 add-zsh-hook precmd _boring_prompt
+eval "$(direnv hook zsh)"
 RPROMPT=''
 export LESS='-RS'
 

@@ -1,4 +1,4 @@
-{ pkgs, lib, personal, render, ... }:
+{ pkgs, lib, agents, personal, render, ... }:
 let
   panel = pkgs.callPackage ./gtk-panel.nix { inherit render; };
 in
@@ -24,7 +24,8 @@ in
     cliphist
     git
     gh
-    omp
+    nvfetcher
+    agents.omp
     ripgrep
     fd
     fzf
@@ -50,5 +51,5 @@ in
     playerctl
     xwayland-satellite
     wireplumber
-  ] ++ lib.optional (!personal) pkgs.codex;
+  ] ++ lib.optional (!personal) agents.codex;
 }

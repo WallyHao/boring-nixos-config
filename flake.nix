@@ -2,6 +2,11 @@
   description = "boring-nixos-config";
 
   inputs = {
+    llm-agents.url = "github:numtide/llm-agents.nix";
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     rscode = {
       url = "github:rokartur/rscode";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -29,6 +34,8 @@
   outputs =
     {
       self,
+      llm-agents,
+      nix-index-database,
       rscode,
       nixpkgs,
       disko,
@@ -39,6 +46,8 @@
       ...
     }:
     let
+      agents = llm-agents.packages.x86_64-linux;
+      homeModules = [ nix-index-database.homeModules.default ];
       mkSystem = machine: host: nixpkgs.lib.nixosSystem {
         specialArgs = { inherit machine; };
         modules = [
@@ -47,8 +56,8 @@
           preservation.nixosModules.default
           home-manager.nixosModules.home-manager
           {
-            home-manager.sharedModules = nixpkgs.lib.optional machine.personal sops-nix.homeManagerModules.sops;
-            home-manager.extraSpecialArgs = { inherit rscode; inherit (machine) personal; };
+            home-manager.sharedModules = homeModules ++ nixpkgs.lib.optional machine.personal sops-nix.homeManagerModules.sops;
+            home-manager.extraSpecialArgs = { inherit agents rscode; inherit (machine) personal; };
           }
           ./hosts/configuration.nix
           host
@@ -71,7 +80,7 @@
             inherit pkgs;
             system = self.nixosConfigurations.boring.config.system.build.toplevel;
           };
-          desktop = runNixOSTest (import ./tests/desktop.nix { inherit home-manager sops-nix rscode; });
+          desktop = runNixOSTest (import ./tests/desktop.nix { inherit home-manager homeModules sops-nix agents rscode; });
           installer = runNixOSTest (import ./tests/installer.nix { inherit nixpkgs preservation disko; });
           accounts = runNixOSTest (import ./tests/accounts.nix { inherit home-manager preservation; });
         };

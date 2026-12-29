@@ -1,0 +1,8 @@
+[dark-reader]
+src.github = "darkreader/darkreader"
+src.prefix = "v"
+fetch.url = "https://github.com/darkreader/darkreader/releases/download/v$ver/darkreader-chrome-mv3.zip"
+
+[mcp-excalidraw]
+src.github = "yctimlin/mcp_excalidraw"
+fetch.github = "yctimlin/mcp_excalidraw"

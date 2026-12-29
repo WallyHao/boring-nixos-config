@@ -1,10 +1,10 @@
-{ pkgs }:
+{ pkgs, codex }:
 let
   inherit ((import ../config/proxy.nix).codex) url bypass;
 in
 pkgs.symlinkJoin {
-  name = "codex-${pkgs.codex.version}";
-  paths = [ pkgs.codex ];
+  name = "codex-${codex.version}";
+  paths = [ codex ];
   nativeBuildInputs = [ pkgs.makeWrapper ];
   postBuild = ''
     wrapProgram "$out/bin/codex" \

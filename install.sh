@@ -27,6 +27,7 @@ stage_config() {
     local dest=$1 file src
     local files=(
         flake.nix flake.lock hosts/{configuration,installed}.nix
+        nvfetcher.toml _sources/generated.{nix,json}
         nixos/{boot,desktop,disks,fonts,input,networking,nix,persistence,terminal,users}.nix
         nixos/pam-unix-password-symlink.patch
         home/{appearance,chromium,dark-reader,desktop,gtk-panel,home,omp,packages,rscode,zathura}.nix

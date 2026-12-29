@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ agents, ... }:
 let
   inherit (import ../config/theme.nix) palette ansi;
   theme = with palette; {
@@ -88,7 +88,7 @@ in
     text = builtins.toJSON theme;
     # Leave config.yml writable so omp can manage models and other preferences.
     onChange = ''
-      (cd "$HOME" && ${pkgs.omp}/bin/omp config set theme.dark boring)
+      (cd "$HOME" && ${agents.omp}/bin/omp config set theme.dark boring)
     '';
   };
 }

@@ -24,6 +24,17 @@ in
 
   # All templates use the same installation profile, including package builds.
   _module.args.render = render;
+  programs = {
+    nix-index.enable = true;
+    nix-index-database.comma.enable = true;
+    direnv = {
+      enable = true;
+      nix-direnv.enable = true;
+      # The hand-written .zshrc loads the hook.
+      enableZshIntegration = false;
+    };
+  };
+
   # Foot, SSH shells and desktop services get paths only. No global GH_TOKEN.
   systemd.user.sessionVariables = lib.mkIf personal session;
 

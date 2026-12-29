@@ -39,6 +39,7 @@ def launch(command: str) -> None:
 
 
 machine.succeed(user + """'TERM=xterm-256color zsh -ic "
+    whence -w _direnv_hook && test -r .config/direnv/lib/hm-nix-direnv.sh &&
     whence -w fo && ls .config/foot > /tmp/ls &&
     eza -T -L 1 --long --group-directories-first .config/foot | cmp - /tmp/ls &&
     l .config/foot > /tmp/l && ll .config/foot > /tmp/ll && cmp /tmp/l /tmp/ll &&
@@ -46,6 +47,7 @@ machine.succeed(user + """'TERM=xterm-256color zsh -ic "
     grep -q foot.ini /tmp/ll && printenv SOPS_EDITOR | grep -q nowritebackup
 "'""")
 machine.succeed(user + "'command -v boring-clipboard && command -v nmtui'")
+machine.succeed(user + "'nvfetcher --version && nix-locate --version && , -p shellcheck | grep -q shellcheck.bin'")
 machine.wait_until_succeeds(user + "'test -S ~/.codex/app-server-control/app-server-control.sock'", timeout=20)
 machine.succeed(user + "'codex --version && rscode --version'")
 machine.succeed(user + "'grep -Fxq UseOnTheSpot=True ~/.config/fcitx5/conf/xim.conf'")
