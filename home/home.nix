@@ -13,6 +13,7 @@ in
     ./zathura.nix
     ./appearance.nix
     ./chromium.nix
+    ./board.nix
     ./desktop.nix
   ] ++ lib.optionals personal [
     ./codex-shared.nix

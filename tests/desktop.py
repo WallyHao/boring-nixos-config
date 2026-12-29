@@ -47,6 +47,16 @@ machine.succeed(user + """'TERM=xterm-256color zsh -ic "
     grep -q foot.ini /tmp/ll && printenv SOPS_EDITOR | grep -q nowritebackup
 "'""")
 machine.succeed(user + "'command -v boring-clipboard && command -v nmtui'")
+machine.succeed(user + "'excalidraw --version && grep -Fq -- --app=https://excalidraw.com/ $(command -v excalidraw-web)'")
+machine.succeed(user + """'export XDG_RUNTIME_DIR=/run/user/1000
+    set -e
+    command -v board
+    board-cli start | jq -e .durableStateEnabled
+    board-cli snapshot save vm-check
+    board-cli stop
+    board-cli snapshot list | grep -F vm-check
+    board-cli stop
+'""")
 machine.succeed(user + "'nvfetcher --version && nix-locate --version && , -p shellcheck | grep -q shellcheck.bin'")
 machine.wait_until_succeeds(user + "'test -S ~/.codex/app-server-control/app-server-control.sock'", timeout=20)
 machine.succeed(user + "'codex --version && rscode --version'")

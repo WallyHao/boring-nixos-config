@@ -30,7 +30,7 @@ stage_config() {
         nvfetcher.toml _sources/generated.{nix,json}
         nixos/{boot,desktop,disks,fonts,input,networking,nix,persistence,terminal,users}.nix
         nixos/pam-unix-password-symlink.patch
-        home/{appearance,chromium,dark-reader,desktop,gtk-panel,home,omp,packages,rscode,zathura}.nix
+        home/{appearance,board,board-package,chromium,dark-reader,desktop,gtk-panel,home,omp,packages,rscode,zathura}.nix
         config/{base16,keys,newt,proxy,render,theme}.nix
         config/btop/{btop.conf,themes/zenwritten.theme} config/foot/foot.ini
         config/fcitx5/themes/zenwritten/{panel.svg,theme.conf} config/gtk/files.css

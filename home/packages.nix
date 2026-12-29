@@ -17,6 +17,7 @@ in
       test -s "$tmp" && wl-copy < "$tmp"
     '')
     imv
+    excalidraw-cli
     mpv
     age
     sops
