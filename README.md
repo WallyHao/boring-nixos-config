@@ -44,8 +44,12 @@
 | 锁屏与空闲管理 | [swaylock](config/swaylock/config) · [swayidle](config/swayidle/config) |
 | 终端与 Shell | [Foot](config/foot/foot.ini) · [Zsh](config/zsh/.zshrc) |
 | 代码编辑器 | [RSCode](home/rscode.nix)（图形界面）· [Neovim](config/nvim/init.lua)（终端） |
+| 编程助手 | Codex（`codex`）· Oh My Pi（`omp`），由 [llm-agents.nix](docs/customization.md#更新依赖) 管理 |
+| 开发工具 | [nix-index 和 comma 查找命令、nix-direnv 加载项目环境](docs/customization.md#查找命令与加载项目环境) · [nvfetcher 更新源码](docs/customization.md#更新-dark-reader-和本地画板) |
 | 中文输入 | [Fcitx 5 + Rime](nixos/input.nix) · [雾凇拼音](config/rime/) |
 | 浏览器 | [Chromium](home/chromium.nix) + [Dark Reader](home/dark-reader.nix) |
+| 画板 | [Excalidraw 官网与本地渲染](docs/whiteboard.md#官网绘图与本地渲染)（`excalidraw-web`、`excalidraw render`） |
+| 与 Agent 共用画板 | [本地 Excalidraw](docs/whiteboard.md)（`board` 打开画板，`board-cli` 读写图形） |
 | 文件管理 | [Nautilus](nixos/desktop.nix) |
 | PDF 与电子书 | [Zathura](home/zathura.nix) |
 | 看图与影音播放 | [imv · mpv](home/packages.nix) |

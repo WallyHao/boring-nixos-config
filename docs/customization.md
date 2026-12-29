@@ -38,7 +38,8 @@ launcher = "Mod+Space";
 | 想改什么 | 从哪里开始 |
 | --- | --- |
 | 基础配色 | [config/base16.nix](../config/base16.nix) 中的 16 个十六进制色值，省略 `#` |
-| 字体、字号、光标和边框 | [config/theme.nix](../config/theme.nix) 中的 `font`、`cursor` 和 `borderWidth` |
+| 字体、字号和光标 | [config/theme.nix](../config/theme.nix) 中的 `font` 和 `cursor` |
+| 边框宽度 | [config/theme.nix](../config/theme.nix) 中的 `borderWidth`，默认 2 像素。niri 窗口、Rofi 命令栏、Waybar 左右模块和 Fcitx 5 候选框共用此值 |
 | 窗口布局、手势和成组按键 | [config/niri/config.kdl](../config/niri/config.kdl)，成组按键的说明在 [shortcuts.py](../config/shortcuts/shortcuts.py) |
 | 输入法和候选框 | [nixos/input.nix](../nixos/input.nix)、[config/rime/](../config/rime/) 和 [Fcitx5 主题](../config/fcitx5/themes/zenwritten/) |
 | 终端和 Shell | [config/foot/foot.ini](../config/foot/foot.ini) 和 [config/zsh/.zshrc](../config/zsh/.zshrc) |
@@ -46,6 +47,33 @@ launcher = "Mod+Space";
 | 时区和语言 | [hosts/configuration.nix](../hosts/configuration.nix) 中的 `time.timeZone` 和 `i18n` |
 
 部分程序需要重启才能读到新配置。[RSCode](../home/rscode.nix) 只在文件缺失时生成初始设置。已有用户可以直接在编辑器里修改偏好，或编辑 `~/.rscode/User/settings.json`。
+
+## 查找命令与加载项目环境
+
+- 用 `nix-locate bin/shellcheck` 查找文件所属的包，或用 `, -p shellcheck` 只列出提供该命令的包。用 `, shellcheck install.sh` 临时运行它。索引版本由 `flake.lock` 固定，可以[单独更新](#更新依赖)。
+- 对已有开发环境的 Flake 项目，在项目的 `.envrc` 中写入一行 `use flake`。阅读并确认项目中的脚本可信后，运行 `direnv allow`。Zsh 进入目录时加载开发环境，离开时恢复原来的环境。nix-direnv 会缓存开发环境。修改 `.envrc` 后需要重新授权。
+
+## 更新 Dark Reader 和本地画板
+
+[nvfetcher.toml](../nvfetcher.toml) 定义下载来源，[_sources](../_sources/) 记录版本与哈希。安装和重建直接使用已固定的版本。`nix flake update` 不会更新这两项。
+
+下面以 Dark Reader 为例。要更新[本地画板](whiteboard.md)，将过滤条件换成 `'^mcp-excalidraw$'`。先在临时目录生成文件，保留原版本以便回退。
+
+```sh
+cd /persist/boring
+work=$(mktemp -d)
+cp -R _sources "$work/backup"
+cp -R _sources "$work/_sources"
+nvfetcher -f '^dark-reader$' -o "$work/_sources"
+diff -ru _sources "$work/_sources"
+```
+
+确认只有目标软件发生变化后，运行 `sudo install -m644 "$work"/_sources/generated.{nix,json} _sources/`，再用 `nixos apply --no-boot` 试用。需要还原源文件时，在同一个终端运行 `sudo install -m644 "$work"/backup/generated.{nix,json} _sources/`。
+
+- **Dark Reader**　检查[定制补丁](../home/dark-reader.nix)能否构建，重启 Chromium 确认配色。
+- **本地画板**　如果 npm 依赖变化，核对上游 `package-lock.json` 并更新 [home/board-package.nix](../home/board-package.nix) 中的 `npmDepsHash`。检查浏览器来源限制、画板同步和文件导出。官方的 `excalidraw` CLI 随系统 Nixpkgs 更新。
+
+试用通过后运行 `nixos apply`，让后续启动也使用新版本。
 
 ## 更新依赖
 
@@ -58,7 +86,15 @@ sudo nix flake update
 nixos apply --eval-only
 ```
 
-检查通过后用 `nixos apply --no-boot` 试用，确认后运行 `nixos apply`。如果只想更新一个输入，例如 RSCode，可以把更新命令换成 `sudo nix flake update rscode`。
+检查通过后用 `nixos apply --no-boot` 试用，确认后运行 `nixos apply`。如果只想更新一个输入，可以把上面的更新命令换成下表中的一条。
+
+| 更新对象 | 命令 |
+| --- | --- |
+| RSCode | `sudo nix flake update rscode` |
+| Codex 和 Oh My Pi（`omp`） | `sudo nix flake update llm-agents` |
+| nix-locate 和 comma 的预构建索引 | `sudo nix flake update nix-index-database` |
+
+[llm-agents.nix](https://github.com/numtide/llm-agents.nix) 使用独立的 Nixpkgs。单独更新它会同时更新 Codex 和 OMP，系统的 Nixpkgs 版本保持不变。默认配置没有额外信任 Numtide 的二进制缓存，首次安装或升级时可能需要本机编译。
 
 ## 获取仓库的新改动
 

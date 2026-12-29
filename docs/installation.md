@@ -16,7 +16,7 @@
 
 ## 1. 连接网络并获取配置
 
-在 Live ISO 的终端里操作。需要连接 Wi-Fi 时先运行 `nmtui`。安装期间需要访问 GitHub 和 Nix 软件缓存。
+在 Live ISO 的终端里操作。需要连接 Wi-Fi 时先运行 `nmtui`。安装期间需要访问 GitHub 和 Nix 软件缓存。缓存未命中时，构建本地画板还可能需要访问 npm 仓库，Codex 和 OMP 也可能需要本机编译。请为首次构建预留时间和磁盘空间。
 
 ```sh
 git clone --depth 1 https://github.com/WallyHao/boring-nixos-config.git

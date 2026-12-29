@@ -19,6 +19,8 @@ Boring 把系统配置、已安装的软件和个人文件放在同一块盘上�
 
 例如，放在 `~/Workspace` 的项目会保留。在 `/etc` 下手工创建、没有配置持久化的文件会消失。NetworkManager 保存的连接可以保留，因为 [persistence.nix](../nixos/persistence.nix) 明确列出了它的配置目录。新增数据库等有状态服务时，记得检查它把数据写在哪里。
 
+[本地画板](whiteboard.md)把画布和快照写到 `~/.local/share/whiteboard/`，服务重启后仍可读取。切换项目目录不会切换画布。需要随项目保存的图，请用 `board-cli export` 导出到项目目录。
+
 系统优先使用 zram，禁用休眠到磁盘。挂起时仍然需要连接移动硬盘。**换机器前请完全关机。** 交换文件的加密不覆盖家目录和其他分区。持久化也不能替代独立备份。
 
 ## 安装脚本与 Flake 如何分工
@@ -49,7 +51,8 @@ bash tests/install-profiles.sh
 ```
 
 - [虚拟机安装测试](../tests/installer.nix) 用精简的预构建系统验证空盘检查、分区、文件系统 UUID、子卷、交换文件、引导和账户持久化。
-- [桌面测试](../tests/desktop.py) 检查 niri、面板、剪贴板和锁屏。[账户测试](../tests/accounts.py) 验证 SSH 授权、改密和重启后的状态。
+- [桌面测试](../tests/desktop.py) 检查 niri、面板、剪贴板、锁屏、Zsh 的 direnv 钩子、命令索引和 Excalidraw 启动命令，还会验证画板服务重启后能否列出之前保存的快照。
+- [账户测试](../tests/accounts.py) 验证 SSH 授权、改密和重启后的状态。
 - [安装模式对照测试](../tests/install-profiles.sh) 分别为普通用户、与作者同名的普通用户和作者生成配置，检查文件清单、服务、Git 身份及 niri、Waybar、Rofi 的实际配置。
 
 真实机器的固件、显卡、无线网卡和合盖唤醒仍需实机验证。

@@ -47,6 +47,7 @@ NixOS Flakes　·　Home Manager　·　niri　·　Zenwritten
 | [Zathura](home/zathura.nix) | `zathura 文件.pdf` | 默认 PDF 查看器。界面跟随 Boring 配色与 Maple Mono NF CN，文档保留原色。 |
 | [Oh My Pi](home/omp.nix) | `omp` | 在项目目录启动，或在启动器中选择 `omp`。首次运行时配置模型提供方。 |
 | [Codex CLI](home/codex.nix) | `codex` | 先解锁并确认 Mihomo 正常，首次使用运行 `codex login`。 |
+| [Excalidraw](docs/whiteboard.md) | `board` 或 `excalidraw-web` | 与 Agent 共用本地画板时用 `board` 和 `board-cli`。访问官网前先解锁代理。 |
 | [GitHub CLI](home/github.nix) | `gh api user --jq .login` | 解锁后检查当前 GitHub 账号，HTTPS Git 也使用此凭据。 |
 | Steam | 启动器中选择 `steam` | 首次运行等待客户端更新并登录。默认游戏库随家目录持久化。 |
 
@@ -123,11 +124,12 @@ gh api user --jq .login
 | --- | --- | --- |
 | 基础配色 | [base16.nix](config/base16.nix) | 16 个不带 `#` 的色值。桌面、终端、编辑器、PDF 查看器和浏览器共用。 |
 | 字体与补充色 | [theme.nix](config/theme.nix) | `font.family`、`font.points`、`font.pixels` 分开设置。保留 Foot 的亮色和启动器、工作区的灰色选中背景。 |
+| 边框宽度 | [theme.nix](config/theme.nix) | `borderWidth` 同时控制 niri 窗口、Waybar 左右模块、Rofi 命令栏和 Fcitx 5 候选框，默认 2 像素。 |
 | 代理 | [proxy.nix](config/proxy.nix) | Mihomo 监听端口、面板地址、Chromium、Codex、Nix 与 Steam 各自的绕过规则。 |
 | 单项快捷键 | [keys.nix](config/keys.nix) | niri、快捷键面板和顶栏解锁提示共用。比如修改 `unlock` 会同时更新这三处。 |
 | 快捷键动作与组合 | [config.kdl](config/niri/config.kdl) · [shortcuts.py](config/shortcuts/shortcuts.py) | 直接查看或修改原始命令。方向、数字、滚轮及硬件键以成组方式展示，改动时同步检查面板文字。 |
 
-[渲染规则](config/render.nix)在 Nix 构建阶段替换模板中的标记。例如 `#@{base00}` 生成背景色，`@{bind.terminal}` 生成 niri 按键，`@{label.terminal}` 生成面板文字。应用读取生成后的原生文件，无需额外的运行时命令或 Shell 别名。修改后按下节应用配置，运行中的应用可能需要重启。
+[渲染规则](config/render.nix)在 Nix 构建阶段替换模板中的标记。例如 `#@{base00}` 生成背景色，`@{bind.terminal}` 生成 niri 按键，`@{label.terminal}` 生成面板文字。应用读取生成后的原生文件，无需额外的运行时命令或 Shell 别名。修改后按[更新系统](#更新系统)中的步骤应用配置，运行中的应用可能需要重启。
 
 在 Boring 上可直接查看当前生效的配置：
 
@@ -152,6 +154,21 @@ cat ~/.config/foot/foot.ini
 nixos apply --eval-only
 nixos apply
 ```
+
+### 单独更新工具
+
+在原有移动盘的仓库根目录按需运行下表中的命令。使用 `install.sh` 安装的系统请按[定制指南](docs/customization.md#更新依赖)操作。
+
+| 更新对象 | 命令 |
+| --- | --- |
+| Codex 和 OMP | `nix flake update llm-agents` |
+| nix-locate 和 comma 的索引 | `nix flake update nix-index-database` |
+| Dark Reader | `nvfetcher -f '^dark-reader$'` |
+| 本地画板 | `nvfetcher -f '^mcp-excalidraw$'` |
+
+检查 `git diff -- flake.lock _sources`，按上面的步骤应用配置。升级本地画板时还要[核对 npm 依赖和本地补丁](docs/customization.md#更新-dark-reader-和本地画板)。
+
+个人版的 `codex-shared.service` 会在切换配置时保留旧进程。结束共享会话后，可以运行 `systemctl --user restart codex-shared.service` 切换到新版，或等下次重启。用 `codex --version` 和 `omp --version` 查看当前命令行版本。
 
 ### 通过 SSH 维护
 
@@ -209,12 +226,13 @@ Home Manager 在家目录下创建 Documents、Downloads、Pictures 和 Workspac
 
 ## 仓库导航
 
-| 目录 | 内容 |
+| 路径 | 内容 |
 | --- | --- |
 | [hosts/boring](hosts/boring/) | 主机入口、硬件和挂载配置 |
 | [nixos](nixos/) | 系统服务、驱动、网络与桌面 |
 | [home](home/) | Home Manager 模块和应用封装 |
 | [config](config/) | 应用原生配置、配色与快捷键 |
+| [nvfetcher.toml](nvfetcher.toml) · [_sources](_sources/) | Dark Reader 和本地画板的来源、固定版本与哈希 |
 | [tests](tests/) | 便携性检查和虚拟机测试 |
 
 ## 构建与验证
@@ -227,6 +245,6 @@ bash tests/install-profiles.sh
 
 日常构建直接打印 Nix Store 路径，避免在仓库根目录生成 `result`。需要保留构建结果时，可将 `--no-link` 换成 `--out-link "$HOME/.cache/boring-system"`。
 
-便携配置测试检查微码、显卡与网卡驱动、渲染设备选择规则和移动盘挂载。账户测试验证改密和重启持久化。桌面测试通过虚拟机内的 Weston 提供嵌套显示，检查 greetd、niri、用户服务、Zsh 树状命令、Foot、快速设置、Rofi、剪贴板和锁屏。Weston 只用于测试。虚拟机不覆盖物理显卡、固件引导、无线网络、真实密码库或合盖唤醒。
+便携配置测试检查微码、显卡与网卡驱动、渲染设备选择规则和移动盘挂载。账户测试验证改密和重启持久化。桌面测试通过虚拟机内的 Weston 提供嵌套显示，检查 greetd、niri、用户服务、Zsh 树状命令、direnv、命令索引、画板服务和快照、Foot、快速设置、Rofi、剪贴板和锁屏。Weston 只用于测试。虚拟机不覆盖物理显卡、固件引导、无线网络、真实密码库或合盖唤醒。
 
 参考 [niri 26.04 默认按键](https://github.com/niri-wm/niri/blob/v26.04/resources/default-config.kdl)、[Zenwritten Dark](https://github.com/zenbones-theme/zenbones.nvim/blob/main/extras/foot/zenwritten_dark.ini) 与 [Koru 的 btop 配色方法](https://github.com/WallyHao/koru-nixos-dotfiles/blob/b276a4a61197b7831fbbe2e44af418a3b19ae768/home/btop.nix)。
