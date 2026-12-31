@@ -26,7 +26,6 @@ in
     git
     gh
     nvfetcher
-    agents.omp
     ripgrep
     fd
     fzf

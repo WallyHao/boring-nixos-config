@@ -18,6 +18,7 @@ in
     bypass = "<local>;localhost;*.localhost;*.local;*.home.arpa;127.0.0.0/8;10.0.0.0/8;172.16.0.0/12;192.168.0.0/16;169.254.0.0/16;[::1];fc00::/7;fe80::/10";
   };
   codex = cli;
+  omp = cli;
   nix = cli;
   steam = {
     inherit url;

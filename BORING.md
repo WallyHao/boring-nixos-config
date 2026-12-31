@@ -45,7 +45,7 @@ NixOS Flakes　·　Home Manager　·　niri　·　Zenwritten
 | :--- | :--- | :--- |
 | [RSCode](home/rscode.nix) | `rscode .` | 在当前项目打开编辑器，首次使用 Maple Mono NF CN 和桌面深色配色。 |
 | [Zathura](home/zathura.nix) | `zathura 文件.pdf` | 默认 PDF 查看器。界面跟随 Boring 配色与 Maple Mono NF CN，文档保留原色。 |
-| [Oh My Pi](home/omp.nix) | `omp` | 在项目目录启动，或在启动器中选择 `omp`。首次运行时配置模型提供方。 |
+| [Oh My Pi](home/omp.nix) | `omp` | 在项目目录启动，或在启动器中选择 `omp`。个人版每个会话最多同时运行 6 个子代理。首次运行时配置模型提供方。 |
 | [Codex CLI](home/codex.nix) | `codex` | 先解锁并确认 Mihomo 正常，首次使用运行 `codex login`。 |
 | [Excalidraw](docs/whiteboard.md) | `board` 或 `excalidraw-web` | 用 `board codex api` 或 `board omp db` 分别打开画板和 Agent。`board ls` 查看所有画板。访问官网前先解锁代理。 |
 | [GitHub CLI](home/github.nix) | `gh api user --jq .login` | 解锁后检查当前 GitHub 账号，HTTPS Git 也使用此凭据。 |
@@ -58,6 +58,8 @@ RSCode 通过 XWayland 启动，与 Foot 共用 [主题字号](config/theme.nix)
 当前 RSCode 1.151.0.5 的布局补丁仅适用于 x86_64 Linux，升级后自动停用。升级时检查窗口顶部是否重新出现空白。RSCode 由 Niri 管理标题栏，默认保留文件树、标签页和状态栏。`Ctrl+Shift+E` 开合文件树，`Ctrl+Shift+X` 开合插件面板。交替按这两个快捷键可直接切换面板。按 `Alt` 临时显示菜单。先按 `Ctrl+K`，松开后按 `Z` 可切换专注模式，隐藏侧栏、标签和状态栏，保留行号和 Niri 窗口布局。
 
 `codex-shared` 连接用户服务提供的本地共享会话，普通 `codex` 独立运行。AI 工具的登录信息和会话保留在仓库外。
+
+个人版 OMP 在模型支持时启用扩展上下文，普通摘要压缩保留近期原文的预算为 64,000 tokens，自动生成的交接文档会保存到磁盘。项目记忆保存在本地，后台提取记忆时可能把会话内容发送给配置的模型并消耗额度。用 `/extended-context status` 和 `/memory stats` 查看状态。
 
 桌面默认使用核显。需要独显的游戏可在 Steam 启动选项中填入以下内容。系统未额外开放远程畅玩和局域网传输端口。
 
@@ -74,10 +76,10 @@ Mihomo 在规则模式下直连南科大 `sustech.edu.cn` 及其所有子域名�
 | 流量 | 路由 |
 | :--- | :--- |
 | Chromium | 外网走 `127.0.0.1:7890`，代理不可用时外网访问失败。回环、私网和链路本地 IP、单段主机名及本地域名直连。 |
-| Codex CLI | 启动时设置 HTTP 和 HTTPS 代理，排除本机回环地址。子进程可能继承这些变量。 |
+| Codex CLI、Oh My Pi | 启动时设置 HTTP 和 HTTPS 代理，排除本机回环地址。OMP 还会设置 `PI_PROXY`。子进程可能继承这些变量。 |
 | Steam、steam-run | 使用 Mihomo 访问社区和商店。支持 `no_proxy` 的客户端直连本机、`steamcontent.com` 和 `steamserver.net`。游戏可能继承这些变量。 |
 | Nix、nixos-cli | `nix` 与 `nixos` wrapper 设置 HTTP 和 HTTPS 代理，排除本机回环地址；`nixos apply` 提权时保留代理变量。 |
-| Oh My Pi、其他终端程序 | 默认不设置代理。没有全局代理、DNS 覆盖或 TUN。 |
+| 其他终端程序 | 默认不设置代理。没有全局代理、DNS 覆盖或 TUN。 |
 
 Chromium 按地址栏中的主机名判断绕过规则，包含 `.localhost`、`.local` 和 `.home.arpa`。普通域名即使解析到内网地址，也可能先交给代理。
 
@@ -125,7 +127,7 @@ gh api user --jq .login
 | 基础配色 | [base16.nix](config/base16.nix) | 16 个不带 `#` 的色值。桌面、终端、编辑器、PDF 查看器和浏览器共用。 |
 | 字体与补充色 | [theme.nix](config/theme.nix) | `font.family`、`font.points`、`font.pixels` 分开设置。保留 Foot 的亮色和启动器、工作区的灰色选中背景。 |
 | 边框宽度 | [theme.nix](config/theme.nix) | `borderWidth` 同时控制 niri 窗口、Waybar 左右模块、Rofi 命令栏和 Fcitx 5 候选框，默认 2 像素。 |
-| 代理 | [proxy.nix](config/proxy.nix) | Mihomo 监听端口、面板地址、Chromium、Codex、Nix 与 Steam 各自的绕过规则。 |
+| 代理 | [proxy.nix](config/proxy.nix) | Mihomo 监听端口、面板地址、Chromium、Codex、OMP、Nix 与 Steam 各自的绕过规则。 |
 | 单项快捷键 | [keys.nix](config/keys.nix) | niri、快捷键面板和顶栏解锁提示共用。比如修改 `unlock` 会同时更新这三处。 |
 | 快捷键动作与组合 | [config.kdl](config/niri/config.kdl) · [shortcuts.py](config/shortcuts/shortcuts.py) | 直接查看或修改原始命令。方向、数字、滚轮及硬件键以成组方式展示，改动时同步检查面板文字。 |
 
