@@ -16,6 +16,17 @@ autoload -Uz compinit
 compinit -d "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump-$ZSH_VERSION"
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+_boring_board() {
+  local -a actions=(open codex omp link unlink current ls start status stop help)
+  if [[ $words[1] == board && $CURRENT == 2 ]]; then
+    compadd -- $actions
+  elif [[ $CURRENT != 3 || $words[2] != (open|codex|omp|link|start|status|stop|-b|--board) ]]; then
+    _files
+    return
+  fi
+  compadd -- "${(@f)$(board ls -q)}"
+}
+compdef _boring_board board board-cli
 setopt single_line_zle
 PROMPT_EOL_MARK=''
 # Keep room for input. Zsh counts terminal cells when truncating wide names.

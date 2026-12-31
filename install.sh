@@ -31,6 +31,7 @@ stage_config() {
         nixos/{boot,desktop,disks,fonts,input,networking,nix,persistence,terminal,users}.nix
         nixos/pam-unix-password-symlink.patch
         home/{appearance,board,board-package,chromium,dark-reader,desktop,gtk-panel,home,omp,packages,rscode,zathura}.nix
+        home/board.py
         config/{base16,keys,newt,proxy,render,theme}.nix
         config/btop/{btop.conf,themes/zenwritten.theme} config/foot/foot.ini
         config/fcitx5/themes/zenwritten/{panel.svg,theme.conf} config/gtk/files.css

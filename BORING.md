@@ -47,7 +47,7 @@ NixOS Flakes　·　Home Manager　·　niri　·　Zenwritten
 | [Zathura](home/zathura.nix) | `zathura 文件.pdf` | 默认 PDF 查看器。界面跟随 Boring 配色与 Maple Mono NF CN，文档保留原色。 |
 | [Oh My Pi](home/omp.nix) | `omp` | 在项目目录启动，或在启动器中选择 `omp`。首次运行时配置模型提供方。 |
 | [Codex CLI](home/codex.nix) | `codex` | 先解锁并确认 Mihomo 正常，首次使用运行 `codex login`。 |
-| [Excalidraw](docs/whiteboard.md) | `board` 或 `excalidraw-web` | 与 Agent 共用本地画板时用 `board` 和 `board-cli`。访问官网前先解锁代理。 |
+| [Excalidraw](docs/whiteboard.md) | `board` 或 `excalidraw-web` | 用 `board codex api` 或 `board omp db` 分别打开画板和 Agent。`board ls` 查看所有画板。访问官网前先解锁代理。 |
 | [GitHub CLI](home/github.nix) | `gh api user --jq .login` | 解锁后检查当前 GitHub 账号，HTTPS Git 也使用此凭据。 |
 | Steam | 启动器中选择 `steam` | 首次运行等待客户端更新并登录。默认游戏库随家目录持久化。 |
 

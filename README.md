@@ -49,7 +49,7 @@
 | 中文输入 | [Fcitx 5 + Rime](nixos/input.nix) · [雾凇拼音](config/rime/) |
 | 浏览器 | [Chromium](home/chromium.nix) + [Dark Reader](home/dark-reader.nix) |
 | 画板 | [Excalidraw 官网与本地渲染](docs/whiteboard.md#官网绘图与本地渲染)（`excalidraw-web`、`excalidraw render`） |
-| 与 Agent 共用画板 | [本地 Excalidraw](docs/whiteboard.md)（`board` 打开画板，`board-cli` 读写图形） |
+| 与 Agent 共用画板 | [本地 Excalidraw](docs/whiteboard.md)（`board codex api` 打开画板和 Agent，`board link api` 绑定项目） |
 | 文件管理 | [Nautilus](nixos/desktop.nix) |
 | PDF 与电子书 | [Zathura](home/zathura.nix) |
 | 看图与影音播放 | [imv · mpv](home/packages.nix) |

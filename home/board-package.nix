@@ -29,7 +29,11 @@ buildNpmPackage {
     # CLI commands run in arbitrary projects, whose .env files are unrelated.
     substituteInPlace src/server.ts src/core/config.ts --replace-fail 'dotenv.config();' ""
     substituteInPlace frontend/index.html \
-      --replace-fail 'Excalidraw POC - Backend API Integration' 'Excalidraw · Local Board' \
+      --replace-fail 'Excalidraw POC - Backend API Integration</title>' 'Excalidraw · Local Board</title>
+        <script>
+          const boardName = new URLSearchParams(location.search).get("board")
+          if (boardName) document.title = boardName + " · Excalidraw"
+        </script>' \
       --replace-fail '<head>' '<head><script>window.EXCALIDRAW_ASSET_PATH = "/assets/"</script>'
   '';
 

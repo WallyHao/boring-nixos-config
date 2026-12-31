@@ -1,32 +1,30 @@
 { config, pkgs, ... }:
 let
   canvas = pkgs.callPackage ./board-package.nix { };
-  host = "127.0.0.1";
-  port = "13777";
-  url = "http://${host}:${port}";
-  systemctl = "${pkgs.systemd}/bin/systemctl --user";
-  start = "${systemctl} start whiteboard.service";
-  board = pkgs.writeShellScriptBin "board" ''
-    set -e
-    ${start}
-    exec ${config.programs.chromium.finalPackage}/bin/chromium --app=${url}/ "$@"
+  dataHome = config.xdg.dataHome;
+  directory = "${dataHome}/whiteboard/boards/%i";
+  script = pkgs.replaceVars ./board.py {
+    inherit dataHome;
+    chromium = "${config.programs.chromium.finalPackage}/bin/chromium";
+    systemctl = "${pkgs.systemd}/bin/systemctl";
+    canvasCli = "${canvas}/bin/excalidraw-canvas";
+  };
+  command = name: pkgs.writeShellScriptBin name ''
+    exec ${pkgs.python3}/bin/python3 -I ${script} ${name} "$@"
   '';
-  cli = pkgs.writeShellScriptBin "board-cli" ''
-    set -e
-    # Keep a single canvas process under systemd, even with several agents.
-    export EXPRESS_SERVER_URL=${url} EXCALIDRAW_NO_AUTOSTART=1
-    case "$1" in
-      "") set -- help ;;
-      help|--help|-h|version|--version|-v|status|render) ;;
-      stop) exec ${systemctl} stop whiteboard.service ;;
-      start) ${start}; set -- status ;;
-      *) ${start} ;;
-    esac
-    exec ${canvas}/bin/excalidraw-canvas "$@"
-  '';
+  board = command "board";
+  service = {
+    Type = "exec";
+    UMask = "0077";
+    NoNewPrivileges = true;
+    ExecStart = "${pkgs.nodejs}/bin/node ${canvas}/lib/node_modules/mcp-excalidraw-server/dist/server.js";
+    ExecStartPost = "${pkgs.curl}/bin/curl -q --noproxy '*' -fsS --retry 8 --retry-delay 1 --retry-connrefused --max-time 2 -o /dev/null http://127.0.0.1:\${PORT}/health";
+    Restart = "on-failure";
+    RestartSec = 3;
+  };
 in
 {
-  home.packages = [ board cli ];
+  home.packages = [ board (command "board-cli") ];
   xdg.desktopEntries.board = {
     name = "Excalidraw · Local Board";
     exec = "${board}/bin/board";
@@ -34,22 +32,21 @@ in
     categories = [ "Graphics" ];
   };
 
-  # Started on demand by board and board-cli, never at login.
+  # Keep the original service, URL and storage for existing canvases.
   systemd.user.services.whiteboard = {
-    Unit.Description = "Local Excalidraw canvas for board and board-cli";
-    Service = {
-      Type = "exec";
-      Environment = [
-        "HOST=${host}"
-        "PORT=${port}"
-        "EXCALIDRAW_DATA_DIR=${config.xdg.dataHome}/whiteboard"
-      ];
-      UMask = "0077";
-      NoNewPrivileges = true;
-      ExecStart = "${pkgs.nodejs}/bin/node ${canvas}/lib/node_modules/mcp-excalidraw-server/dist/server.js";
-      ExecStartPost = "${pkgs.curl}/bin/curl -q --noproxy '*' -fsS --retry 8 --retry-delay 1 --retry-connrefused --max-time 2 -o /dev/null ${url}/health";
-      Restart = "on-failure";
-      RestartSec = 3;
+    Unit = {
+      Description = "Local Excalidraw canvas for board and board-cli";
+      X-SwitchMethod = "keep-old";
+    };
+    Service = service // {
+      Environment = [ "HOST=127.0.0.1" "PORT=13777" "EXCALIDRAW_DATA_DIR=${dataHome}/whiteboard" ];
+    };
+  };
+  systemd.user.services."whiteboard@" = {
+    Unit.Description = "Local Excalidraw canvas %i";
+    Service = service // {
+      Environment = [ "HOST=127.0.0.1" "EXCALIDRAW_DATA_DIR=${directory}" ];
+      EnvironmentFile = "${directory}/port.env";
     };
   };
 }
