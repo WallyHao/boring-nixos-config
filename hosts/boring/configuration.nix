@@ -6,6 +6,7 @@ in
 {
   imports = [
     ./hardware.nix
+    # ./kanata.nix  # Optional keyboard trial. Start manually with systemctl start kanata-default.
   ];
 
   # Share Zenwritten with the desktop, including the early kernel console.
