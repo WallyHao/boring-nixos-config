@@ -99,6 +99,10 @@ machine.wait_until_succeeds(user + "'test -S ~/.codex/app-server-control/app-ser
 machine.succeed(user + "'codex --version && rscode --version'")
 machine.succeed(user + "'grep -Fxq UseOnTheSpot=True ~/.config/fcitx5/conf/xim.conf'")
 machine.succeed(user + "'grep -Fxq \"PreeditMode=Commit preview\" ~/.config/fcitx5/conf/rime.conf'")
+fcitx_env = machine.succeed(
+    user + "'XDG_RUNTIME_DIR=/run/user/1000 systemctl --user show fcitx5.service -p Environment --value'"
+)
+assert "FCITX_NO_PREEDIT_APPS=wps.*,wpp.*,et.*,chromium-browser" in fcitx_env.split()
 machine.succeed(user + r"""'jq -e ".\"editor.fontFamily\" == \"Maple Mono NF CN\"" ~/.rscode/User/settings.json'""")
 machine.succeed(user + r"""'jq -e ".\"editor.fontSize\" == 13 and .\"terminal.integrated.fontSize\" == 13" ~/.rscode/User/settings.json'""")
 machine.succeed(user + r"""'jq -e ".\"workbench.activityBar.location\" == \"hidden\" and .\"editor.minimap.enabled\" == false and .\"zenMode.fullScreen\" == false" ~/.rscode/User/settings.json'""")

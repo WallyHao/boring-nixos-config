@@ -12,6 +12,9 @@ in
       "graphical-session-pre.target"
       "niri.service"
     ];
+    # Chromium editors can retain the first preview when an empty field redraws.
+    # This list replaces Fcitx's defaults, so keep its WPS Office entries.
+    environment.FCITX_NO_PREEDIT_APPS = "wps.*,wpp.*,et.*,chromium-browser";
     serviceConfig = {
       ExecStart = "${config.i18n.inputMethod.package}/bin/fcitx5";
       Restart = "on-failure";
