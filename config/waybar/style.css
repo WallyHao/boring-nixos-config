@@ -11,7 +11,7 @@
 window#waybar { background: transparent; color: #@{base05}; }
 .modules-left, .modules-right {
     background-color: #@{base00};
-    border: @{borderWidth}px solid #@{base02};
+    padding: @{borderWidth}px;
     border-radius: 12px;
 }
 
