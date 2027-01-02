@@ -1,6 +1,10 @@
 { pkgs, machine, ... }:
 {
-  environment.systemPackages = [ pkgs.just ];
+  environment.systemPackages = with pkgs; [
+    just
+    nix-output-monitor
+    nvd
+  ];
 
   programs.zsh = {
     enable = true;

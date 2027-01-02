@@ -26,7 +26,7 @@ die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 stage_config() {
     local dest=$1 file src
     local files=(
-        flake.nix flake.lock hosts/{common,installed}.nix
+        flake.nix flake.lock justfile hosts/{common,installed}.nix
         nvfetcher.toml _sources/generated.{nix,json}
         nixos/{boot,desktop,disks,fonts,input,networking,nix,persistence,terminal,users}.nix
         nixos/pam-unix-password-symlink.patch

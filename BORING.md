@@ -153,9 +153,17 @@ cat ~/.config/foot/foot.ini
 两种安装都可以从任意目录检查并应用配置。
 
 ```sh
-nixos apply --eval-only
+just check
 nixos apply
 ```
+
+`just check` 在配置根目录执行离线语法检查、差异检查和配置求值；完整仓库中还会执行三种安装模式测试。安装后的精简目录没有 Git 历史和测试文件。若本地缺少 Flake 输入，需要先补齐缓存。NixOS CLI 自带 `--use-nom`，可在安装 nom 后显示构建进度；`just diff` 在不激活、不写引导项的情况下构建候选系统并用 `nvd` 对比当前闭包，首次缺少 nvd 时临时使用当前固定 nixpkgs 中的 nvd。它可能需要较长构建时间，建议电脑空闲时运行。
+
+### 移动盘完整性检查
+
+- `just scrub-status`：读取 Btrfs 的上次检查状态，不启动扫描。
+- `just scrub`：接电且没有训练、构建或备份任务时，手动输入 `scrub` 确认后使用 sudo 执行完整性扫描，限制每设备 32 MiB/s，不修复数据。不要在扫描期间休眠、关机或拔盘（尤其 6.19 之前的内核）。
+- Boring 的 `/persist`、`/home`、`/nix` 属于同一 Btrfs 文件系统，仅检查一次 `/persist`。不启用自动扫盘、balance 或自动修复。发现错误先保护数据并另行排查；校验不能替代备份。
 
 ### 单独更新工具
 
@@ -235,14 +243,15 @@ Home Manager 在家目录下创建 Documents、Downloads、Pictures 和 Workspac
 | [pkgs](pkgs/) | 本地打包配方与应用包装 |
 | [config](config/) | 应用原生配置、配色与快捷键 |
 | [nvfetcher.toml](nvfetcher.toml) · [_sources](_sources/) | Dark Reader 的来源、固定版本与哈希 |
+| [justfile](justfile) | 显式配置检查、差异比较和移动盘校验 |
 | [tests](tests/) | 便携性检查和虚拟机测试 |
 
 ## 构建与验证
 
 ```sh
-nix build --no-link --print-out-paths .#nixosConfigurations.boring.config.system.build.toplevel
-nix flake check
-bash tests/install-profiles.sh
+just check                  # 快速离线检查
+just test                   # 选做，包含 VM 测试
+just diff                   # 选做，构建候选并比较闭包（不激活）
 ```
 
 日常构建直接打印 Nix Store 路径，避免在仓库根目录生成 `result`。需要保留构建结果时，可将 `--no-link` 换成 `--out-link "$HOME/.cache/boring-system"`。
