@@ -1,6 +1,6 @@
-{ pkgs, agents, ... }:
+{ pkgs, agents, qqMailMcp, ... }:
 let
-  codex = pkgs.callPackage ../pkgs/codex.nix { inherit (agents) codex; };
+  codex = pkgs.callPackage ../pkgs/codex.nix { inherit (agents) codex; inherit qqMailMcp; };
   python = pkgs.python3.withPackages (p: [ p.websockets ]);
 in
 {

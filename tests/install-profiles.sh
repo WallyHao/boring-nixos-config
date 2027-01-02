@@ -13,7 +13,7 @@ system_uuid=11111111-2222-4333-8444-555555555555
 personal=false
 username=alice
 stage_config "$work/public"
-for file in secrets identities .sops.yaml .git hosts/boring nixos/{laptop.pub,ssh.nix} home/{secrets,github,mihomo,codex-shared}.nix pkgs/{age-prompt,codex}.nix; do
+for file in secrets identities .sops.yaml .git hosts/boring nixos/{laptop.pub,ssh.nix} home/{secrets,github,mihomo,codex-shared,qq-mail}.nix home/{qq-mail-poll.cjs,qq-mail-send.py} pkgs/{age-prompt,codex,qq-email-mcp-package}.nix pkgs/qq-email-mcp-bounds.patch; do
     [[ ! -e $work/public/$file && ! -L $work/public/$file ]] || die "Unexpected public file: $file"
 done
 # A symlinked directory must not redirect an allowlisted file outside the source.
@@ -30,7 +30,7 @@ username=wallyhao
 stage_config "$work/namesake"
 personal=true
 stage_config "$work/owner"
-for file in secrets/services.yaml identities/master.age nixos/laptop.pub; do
+for file in secrets/{services,qq-mail}.yaml identities/master.age nixos/laptop.pub home/{qq-mail.nix,qq-mail-poll.cjs,qq-mail-send.py} pkgs/qq-email-mcp-package.nix pkgs/qq-email-mcp-bounds.patch; do
     test -s "$work/owner/$file"
 done
 
@@ -53,6 +53,7 @@ for mode in public namesake owner; do
           proxy = builtins.any (s: builtins.match "--proxy-server=.*" s != null) h.programs.chromium.commandLineArgs;
           unlock = h.systemd.user.services ? age-unlock;
           github = h.home.sessionVariables ? GH_CONFIG_DIR;
+          qqMail = (h.sops.secrets or {}) ? qq-mail-sender-aliases && (h.sops.secrets or {}) ? qq-mail-recipient;
           gitIdentity = files ? "git/config";
           barLock = builtins.elem "custom/locked" bar.modules-right;
           niriUnlock = has "niri/config.kdl" "age-unlock";

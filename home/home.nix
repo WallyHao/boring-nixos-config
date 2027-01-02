@@ -23,6 +23,7 @@ in
     ./mihomo.nix
     ./secrets.nix
     ./github.nix
+    ./qq-mail.nix
   ];
 
   # All templates use the same installation profile, including package builds.

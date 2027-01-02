@@ -58,6 +58,8 @@
 
 桌面配色选了 [Zenwritten Dark](config/base16.nix)，字体用 [Maple Mono NF CN](config/theme.nix)。[GTK 外观](home/appearance.nix)搭配 Graphite Dark 主题和 Tela Circle 灰色图标。
 
+个人邮件工具使用独立的轮询、发送和只读 MCP 命令，见[邮件工具说明](docs/qq-mail.md)。
+
 ## 全新安装
 
 我把系统和家目录装在同一块移动硬盘上。在笔记本上保存代码并关机，换到兼容的台式机从这块盘启动，就能接着写。你也可以装在内置空盘上。

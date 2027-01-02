@@ -1,0 +1,279 @@
+--- a/src/adapters/imap-adapter.ts
++++ b/src/adapters/imap-adapter.ts
+@@ -36,6 +36,24 @@
+   password: string;
+ }
+ 
++export const MAX_MESSAGE_BYTES = 2 * 1024 * 1024;
++export const MAX_THREAD_BATCH_BYTES = 6 * 1024 * 1024;
++const MAX_METADATA_HEADER_BYTES = 128 * 1024;
++
++function allowedSize(size: number | undefined): number {
++  if (size === undefined || !Number.isSafeInteger(size) || size <= 0 || size > MAX_MESSAGE_BYTES) {
++    throw new AppError("INVALID_INPUT", "Message size unavailable or exceeds 2 MiB read budget");
++  }
++  return size;
++}
++
++function checkedSource(source: Buffer | undefined, expected: number): Buffer {
++  if (!source || source.length !== expected) {
++    throw new AppError("IMAP_OPERATION_FAILED", "Message size changed or source incomplete; no content returned");
++  }
++  return source;
++}
++
+ export interface ImapPort {
+   connect(): Promise<void>;
+   close(): Promise<void>;
+@@ -50,6 +68,7 @@
+   existingUids(uids: number[]): Promise<Set<number>>;
+   fetchMessages(uids: number[]): Promise<FetchedMessage[]>;
+   fetchMessage(uid: number): Promise<FetchedMessage | null>;
++  fetchMetadata?(uid: number): Promise<FetchedMessage | null>;
+   updateFlags(
+     uid: number,
+     operation: "add" | "remove" | "set",
+@@ -500,22 +519,15 @@
+           } => Boolean(item.part)
+             )
+         : [];
+-      const partKeys = [...new Set(parts.map((item) => item.part.key))];
+-      const snippets =
+-        partKeys.length === 0
+-          ? []
+-          : await this.client.fetchAll(
+-              parts.map((item) => item.uid),
+-              {
+-                uid: true,
+-                bodyParts: partKeys.map((key) => ({
+-                  key,
+-                  start: 0,
+-                  maxLength: 4096
+-                }))
+-              },
+-              { uid: true }
+-            );
++      const snippets: FetchMessageObject[] = [];
++      for (const key of new Set(parts.map((item) => item.part.key))) {
++        const rows = await this.client.fetchAll(
++          parts.filter((item) => item.part.key === key).map((item) => item.uid),
++          { uid: true, bodyParts: [{ key, start: 0, maxLength: 4096 }] },
++          { uid: true }
++        );
++        snippets.push(...rows);
++      }
+       const snippetRows = new Map(snippets.map((row) => [row.uid, row]));
+       const metadataByUid = new Map(metadata.map((row) => [row.uid, row]));
+ 
+@@ -549,40 +561,60 @@
+     }, "Unable to fetch message summaries", { retryOnDisconnect: true });
+   }
+ 
+-  async fetchMessages(uids: number[]): Promise<FetchedMessage[]> {
+-    if (uids.length === 0) {
+-      return [];
+-    }
+-
++  async fetchMetadata(uid: number): Promise<FetchedMessage | null> {
+     return this.run(async () => {
+-      const rows = await this.client.fetchAll(
+-        uids,
+-        {
+-          uid: true,
+-          flags: true,
+-          envelope: true,
+-          bodyStructure: true,
+-          internalDate: true,
+-          source: true,
+-          size: true
+-        },
+-        { uid: true }
+-      );
++      const row = await this.client.fetchOne(String(uid), {
++        uid: true, flags: true, envelope: true, bodyStructure: true, internalDate: true,
++        headers: ["subject", "from", "to", "cc", "reply-to", "date", "message-id", "in-reply-to", "references"]
++      }, { uid: true });
++      if (!row) return null;
++      if (!row.headers || row.headers.length > MAX_METADATA_HEADER_BYTES || !row.bodyStructure) {
++        throw new AppError("IMAP_OPERATION_FAILED", "Metadata unavailable or header budget exceeded");
++      }
++      // The service parses only these headers; the source contains no body.
++      return this.fetched(row, row.headers);
++    }, "Unable to fetch message metadata", { retryOnDisconnect: true });
++  }
++
++  private fetched(row: FetchMessageObject, source: Buffer): FetchedMessage {
++    return {
++      uid: row.uid,
++      source,
++      flags: row.flags ?? new Set<string>(),
++      internalDate: row.internalDate instanceof Date
++        ? row.internalDate : row.internalDate ? new Date(row.internalDate) : null,
++      hasAttachments: hasAttachments(row.bodyStructure),
++      attachmentCount: countAttachments(row.bodyStructure),
++      envelope: row.envelope ?? null
++    };
++  }
++
++  // This runs under the adapter's single queued connection. Preflight all UIDs
++  // before any source fetch; also bound each actual BODY.PEEK request.
++  private async fetchBounded(uid: number, size: number): Promise<FetchedMessage> {
++    const row = await this.client.fetchOne(String(uid), {
++      uid: true, flags: true, envelope: true, bodyStructure: true, internalDate: true,
++      size: true, source: {start: 0, maxLength: size + 1}
++    }, {uid: true});
++    if (!row || row.uid !== uid || row.size !== size)
++      throw new AppError("IMAP_OPERATION_FAILED", "Message changed during bounded read");
++    return this.fetched(row, checkedSource(row.source, size));
++  }
+ 
+-      return rows.map((row) => ({
+-        uid: row.uid,
+-        source: row.source ?? Buffer.alloc(0),
+-        flags: row.flags ?? new Set<string>(),
+-        internalDate:
+-          row.internalDate instanceof Date
+-            ? row.internalDate
+-            : row.internalDate
+-              ? new Date(row.internalDate)
+-              : null,
+-        hasAttachments: hasAttachments(row.bodyStructure),
+-        attachmentCount: countAttachments(row.bodyStructure),
+-        envelope: row.envelope ?? null
+-      }));
++  async fetchMessages(uids: number[]): Promise<FetchedMessage[]> {
++    const unique = [...new Set(uids)];
++    if (unique.length === 0) return [];
++    return this.run(async () => {
++      if (unique.length > 50) throw new AppError("INVALID_INPUT", "Thread message count exceeds read budget");
++      const rows = await this.client.fetchAll(unique, {uid: true, size: true}, {uid: true});
++      const byUid = new Map(rows.map(row => [row.uid, row.size]));
++      const sizes = unique.map(uid => allowedSize(byUid.get(uid)));
++      if (sizes.reduce((sum, size) => sum + size, 0) > MAX_THREAD_BATCH_BYTES)
++        throw new AppError("INVALID_INPUT", "Thread exceeds 8 MiB total read budget, including current message");
++      const messages: FetchedMessage[] = [];
++      for (let i=0; i<unique.length; i++)
++        messages.push(await this.fetchBounded(unique[i]!, sizes[i]!));
++      return messages;
+     }, "Unable to fetch messages", { retryOnDisconnect: true });
+   }
+ 
+@@ -604,37 +636,10 @@
+ 
+   async fetchMessage(uid: number): Promise<FetchedMessage | null> {
+     return this.run(async () => {
+-      const row = await this.client.fetchOne(
+-        String(uid),
+-        {
+-          uid: true,
+-          flags: true,
+-          envelope: true,
+-          bodyStructure: true,
+-          internalDate: true,
+-          source: true
+-        },
+-        { uid: true }
+-      );
+-
+-      if (!row) {
+-        return null;
+-      }
+-
+-      return {
+-        uid: row.uid,
+-        source: row.source ?? Buffer.alloc(0),
+-        flags: row.flags ?? new Set<string>(),
+-        internalDate:
+-          row.internalDate instanceof Date
+-            ? row.internalDate
+-            : row.internalDate
+-              ? new Date(row.internalDate)
+-              : null,
+-        hasAttachments: hasAttachments(row.bodyStructure),
+-        attachmentCount: countAttachments(row.bodyStructure),
+-        envelope: row.envelope ?? null
+-      };
++      const meta = await this.client.fetchOne(String(uid), {uid: true, size: true}, {uid: true});
++      if (!meta) return null;
++      if (meta.uid !== uid) throw new AppError("IMAP_OPERATION_FAILED", "Unexpected message UID");
++      return this.fetchBounded(uid, allowedSize(meta.size));
+     }, "Unable to fetch message", { retryOnDisconnect: true });
+   }
+ 
+--- a/src/mail/mail-service.ts
++++ b/src/mail/mail-service.ts
+@@ -507,11 +507,27 @@
+ 
+   private async getInternal(input: GetInput): Promise<unknown> {
+     this.assertReadAllowed();
+-    const bundle = await this.loadMessage(input.messageRef);
+     const mode = input.mode ?? "agent";
+ 
+     if (mode === "metadata") {
+       this.assertNoBodyCursor(mode, input.cursor);
++      const ref = decodeMessageRef(input.messageRef);
++      const snapshot = await this.options.imap.openFolder(ref.folder);
++      if (snapshot.uidValidity !== ref.uidValidity) {
++        throw new AppError("STALE_MESSAGE_REF", "Mailbox UIDVALIDITY changed; search again");
++      }
++      // Fail closed if a backend lacks header-only support.
++      if (!this.options.imap.fetchMetadata) {
++        throw new AppError("IMAP_OPERATION_FAILED", "Header-only metadata unavailable");
++      }
++      const fetched = await this.options.imap.fetchMetadata(ref.uid);
++      if (!fetched || !fetched.source.length) {
++        throw new AppError("MAIL_NOT_FOUND", "Message headers were not returned by IMAP");
++      }
++      const bundle = {
++        normalized: await normalizeMessage(fetched.source, { allowRemoteImages: false }),
++        flags: fetched.flags
++      };
+       return {
+         messageRef: input.messageRef,
+         threadRef: threadRootRef(bundle.normalized),
+@@ -526,13 +542,16 @@
+         references: bundle.normalized.references,
+         unread: !bundle.flags.has("\\Seen"),
+         flagged: bundle.flags.has("\\Flagged"),
+-        hasAttachments: bundle.normalized.attachments.length > 0,
+-        attachmentCount: bundle.normalized.attachments.length,
+-        attachments: bundle.normalized.attachments.map(this.attachmentSummary),
++        hasAttachments: fetched.hasAttachments,
++        attachmentCount: fetched.attachmentCount,
++        // BODYSTRUCTURE supplies the count; do not download attachment data
++        // to derive content hashes in metadata mode.
++        attachments: [],
+         isUntrusted: true
+       };
+     }
+ 
++    const bundle = await this.loadMessage(input.messageRef);
+     if (mode === "thread") {
+       this.assertNoBodyCursor(mode, input.cursor);
+       return this.toThreadContext(input, bundle);
+@@ -1558,7 +1577,7 @@
+       }
+     }
+ 
+-    const fetched = await this.options.imap.fetchMessages([...candidateUids]);
++    const fetched = await this.options.imap.fetchMessages([...candidateUids].filter(uid => uid !== bundle.ref.uid));
+     const candidateIdList = new Set<string>(referenceIds);
+     const totalBudget = Math.min(
+       Math.max(input.maxChars ?? 20_000, 1),
+@@ -1566,14 +1585,14 @@
+     );
+     let remainingBudget = totalBudget;
+     let contentTruncated = false;
+-    const normalized = await Promise.all(
++    const normalized = [{ uid: bundle.ref.uid, value: bundle.normalized }, ...await Promise.all(
+       fetched.map(async (message) => ({
+         uid: message.uid,
+         value: await normalizeMessage(message.source, {
+           allowRemoteImages: this.options.config.security.allowRemoteImages
+         })
+       }))
+-    );
++    )];
+     const messages = normalized
+       .filter((item) => {
+         const id = item.value.messageId;

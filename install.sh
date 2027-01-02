@@ -44,11 +44,11 @@ stage_config() {
     if [[ $personal == true ]]; then
         files+=(
             hosts/boring/hardware.nix nixos/{ssh.nix,laptop.pub}
-            home/{codex-shared,github,metacubexd,mihomo,nix,secrets}.nix
-            pkgs/{age-prompt,codex}.nix
-            home/codex-dot.py config/age/{main,main_test}.go
+            home/{codex-shared,github,metacubexd,mihomo,nix,qq-mail,secrets}.nix
+            pkgs/{age-prompt,codex,qq-email-mcp-package}.nix pkgs/qq-email-mcp-bounds.patch
+            home/{codex-dot.py,qq-mail-poll.cjs,qq-mail-send.py} config/age/{main,main_test}.go
             .sops.yaml identities/{master.age,recipient.txt}
-            secrets/{development,mihomo,network,services}.yaml
+            secrets/{development,mihomo,network,qq-mail,services}.yaml
         )
     fi
     mkdir "$dest"
