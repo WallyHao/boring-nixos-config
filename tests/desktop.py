@@ -40,7 +40,6 @@ def launch(command: str) -> None:
 
 machine.succeed(user + """'TERM=xterm-256color zsh -ic "
     whence -w _direnv_hook && test -r .config/direnv/lib/hm-nix-direnv.sh &&
-    whence -w _boring_board &&
     whence -w fo && ls .config/foot > /tmp/ls &&
     eza -T -L 1 --long --group-directories-first .config/foot | cmp - /tmp/ls &&
     l .config/foot > /tmp/l && ll .config/foot > /tmp/ll && cmp /tmp/l /tmp/ll &&
@@ -48,52 +47,8 @@ machine.succeed(user + """'TERM=xterm-256color zsh -ic "
     grep -q foot.ini /tmp/ll && printenv SOPS_EDITOR | grep -q nowritebackup
 "'""")
 machine.succeed(user + "'command -v boring-clipboard && command -v nmtui'")
-machine.succeed(user + "'excalidraw --version && grep -Fq -- --app=https://excalidraw.com/ $(command -v excalidraw-web)'")
-machine.succeed(user + """'export XDG_RUNTIME_DIR=/run/user/1000
-    set -e
-    command -v board
-    board-cli start | jq -e .durableStateEnabled
-    board-cli snapshot save vm-check
-    board-cli stop
-    board-cli snapshot list | grep -F vm-check
-    board-cli stop
-    test "$(board current)" = default
-    mkdir -p Workspace/demo/sub
-    cd Workspace/demo
-    board link api
-    cd sub
-    test "$(board current)" = api
-    board link db
-    test "$(board current)" = db
-    test "$(BOARD=api board current)" = api
-    board start api > /tmp/board-api &
-    first=$!
-    board start db > /tmp/board-db
-    wait "$first"
-    test "$(jq -r .url /tmp/board-api)" != "$(jq -r .url /tmp/board-db)"
-    board ls | grep -E "^\\* db +running"
-    board ls -q | grep -Fx api
-    board-cli help | grep -F "Current board: db"
-    echo "[{\\"type\\":\\"rectangle\\",\\"x\\":0,\\"y\\":0,\\"width\\":120,\\"height\\":80}]" | board-cli add
-    test "$(board status | jq .elements)" = 1
-    BOARD=api board-cli -b db snapshot save db-only
-    board-cli snapshot list | grep -F db-only
-    board unlink
-    test "$(board current)" = api
-    board-cli snapshot list > /tmp/board-snapshots
-    if grep -E "db-only|vm-check" /tmp/board-snapshots; then exit 1; fi
-    board stop db
-    test "$(board status | jq -r .board)" = api
-    test "$(board status | jq .elements)" = 0
-    board start db | jq -r .url | cmp - <(jq -r .url /tmp/board-db)
-    board-cli -b db snapshot list | grep -F db-only
-    board stop db
-    board stop
-    cd ..
-    board unlink
-    test "$(board current)" = default
-    if board start ../other; then exit 1; fi
-'""")
+for obsolete in ("excalidraw", "excalidraw-web", "board", "board-cli"):
+    machine.succeed(user + f"'! command -v {obsolete}'")
 machine.succeed(user + "'nvfetcher --version && nix-locate --version && , -p shellcheck | grep -q shellcheck.bin'")
 machine.wait_until_succeeds(user + "'test -S ~/.codex/app-server-control/app-server-control.sock'", timeout=20)
 machine.succeed(user + "'codex --version && rscode --version'")
@@ -108,6 +63,7 @@ machine.succeed(user + r"""'jq -e ".\"editor.fontSize\" == 13 and .\"terminal.in
 machine.succeed(user + r"""'jq -e ".\"workbench.activityBar.location\" == \"hidden\" and .\"editor.minimap.enabled\" == false and .\"zenMode.fullScreen\" == false" ~/.rscode/User/settings.json'""")
 machine.succeed(user + "'command -v zathura && test -s ~/.config/zathura/zathurarc'")
 machine.succeed(user + "'grep -q \"application/pdf=org.pwmt.zathura-pdf-mupdf.desktop\" ~/.config/mimeapps.list'")
+machine.succeed(user + "'command -v chatgpt'")
 machine.succeed(user + "'command -v steam && omp --version'")
 machine.succeed(user + "'command -v mihomo && test -f ~/.config/systemd/user/metacubexd.service'")
 machine.succeed(user + "'command -v age && command -v sops && test ! -e /run/user/1000/age/keys.txt'")

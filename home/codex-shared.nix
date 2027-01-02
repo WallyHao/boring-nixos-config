@@ -1,6 +1,6 @@
 { pkgs, agents, ... }:
 let
-  codex = pkgs.callPackage ./codex.nix { inherit (agents) codex; };
+  codex = pkgs.callPackage ../pkgs/codex.nix { inherit (agents) codex; };
   python = pkgs.python3.withPackages (p: [ p.websockets ]);
 in
 {

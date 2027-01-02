@@ -59,7 +59,7 @@
             home-manager.sharedModules = homeModules ++ nixpkgs.lib.optional machine.personal sops-nix.homeManagerModules.sops;
             home-manager.extraSpecialArgs = { inherit agents rscode; inherit (machine) personal; };
           }
-          ./hosts/configuration.nix
+          ./hosts/common.nix
           host
         ];
       };

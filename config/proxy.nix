@@ -5,13 +5,22 @@ let
   controllerPort = 9090;
   controller = "${host}:${toString controllerPort}";
   url = "http://${host}:${toString mixedPort}";
+  env = profile: {
+    HTTP_PROXY = profile.url;
+    http_proxy = profile.url;
+    HTTPS_PROXY = profile.url;
+    https_proxy = profile.url;
+    NO_PROXY = profile.bypass;
+    no_proxy = profile.bypass;
+  };
   cli = {
     inherit url;
     bypass = "localhost,${host},::1";
   };
 in
 {
-  inherit host mixedPort controller;
+  inherit host mixedPort controller env;
+  wrapFlags = lib: profile: lib.escapeShellArgs (lib.concatLists (lib.mapAttrsToList (name: value: [ "--set" name value ]) (env profile)));
   dashboard = "http://${controller}";
   chromium = {
     inherit url;

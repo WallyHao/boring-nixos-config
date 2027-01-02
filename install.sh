@@ -26,12 +26,12 @@ die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 stage_config() {
     local dest=$1 file src
     local files=(
-        flake.nix flake.lock hosts/{configuration,installed}.nix
+        flake.nix flake.lock hosts/{common,installed}.nix
         nvfetcher.toml _sources/generated.{nix,json}
         nixos/{boot,desktop,disks,fonts,input,networking,nix,persistence,terminal,users}.nix
         nixos/pam-unix-password-symlink.patch
-        home/{appearance,board,board-package,chromium,dark-reader,desktop,gtk-panel,home,omp,packages,rscode,zathura}.nix
-        home/board.py
+        home/{appearance,chatgpt,chromium,desktop,home,input,omp,packages,rscode,terminal,zathura}.nix
+        pkgs/{dark-reader,gtk-panel}.nix
         config/{base16,keys,newt,proxy,render,theme}.nix
         config/btop/{btop.conf,themes/zenwritten.theme} config/foot/foot.ini
         config/fcitx5/themes/zenwritten/{panel.svg,theme.conf} config/gtk/files.css
@@ -44,7 +44,8 @@ stage_config() {
     if [[ $personal == true ]]; then
         files+=(
             hosts/boring/hardware.nix nixos/{ssh.nix,laptop.pub}
-            home/{age-prompt,codex,codex-shared,github,metacubexd,mihomo,nix,secrets}.nix
+            home/{codex-shared,github,metacubexd,mihomo,nix,secrets}.nix
+            pkgs/{age-prompt,codex}.nix
             home/codex-dot.py config/age/{main,main_test}.go
             .sops.yaml identities/{master.age,recipient.txt}
             secrets/{development,mihomo,network,services}.yaml

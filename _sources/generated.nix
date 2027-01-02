@@ -14,15 +14,4 @@
       sha256 = "sha256-ApBw9JNduULhzLou3grlQEmRi5qNcHQdGSGV8Mj6xls=";
     };
   };
-  mcp-excalidraw = {
-    pname = "mcp-excalidraw";
-    version = "v2.2.0";
-    src = fetchFromGitHub {
-      owner = "yctimlin";
-      repo = "mcp_excalidraw";
-      rev = "v2.2.0";
-      fetchSubmodules = false;
-      sha256 = "sha256-G/uW61IjobYrupEop38kZZHogVJsx1npod3gvLHY9nw=";
-    };
-  };
 }

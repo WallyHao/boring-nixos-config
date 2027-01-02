@@ -44,7 +44,7 @@ launcher = "Mod+Space";
 | 输入法和候选框 | [nixos/input.nix](../nixos/input.nix)、[config/rime/](../config/rime/) 和 [Fcitx5 主题](../config/fcitx5/themes/zenwritten/) |
 | 终端和 Shell | [config/foot/foot.ini](../config/foot/foot.ini) 和 [config/zsh/.zshrc](../config/zsh/.zshrc) |
 | 用户软件 | 在 [home/packages.nix](../home/packages.nix) 的 `home.packages` 列表中增删包名，例如新增一行 `tree` |
-| 时区和语言 | [hosts/configuration.nix](../hosts/configuration.nix) 中的 `time.timeZone` 和 `i18n` |
+| 时区和语言 | [hosts/common.nix](../hosts/common.nix) 中的 `time.timeZone` 和 `i18n` |
 
 部分程序需要重启才能读到新配置。[RSCode](../home/rscode.nix) 只在文件缺失时生成初始设置。已有用户可以直接在编辑器里修改偏好，或编辑 `~/.rscode/User/settings.json`。
 
@@ -53,11 +53,11 @@ launcher = "Mod+Space";
 - 用 `nix-locate bin/shellcheck` 查找文件所属的包，或用 `, -p shellcheck` 只列出提供该命令的包。用 `, shellcheck install.sh` 临时运行它。索引版本由 `flake.lock` 固定，可以[单独更新](#更新依赖)。
 - 对已有开发环境的 Flake 项目，在项目的 `.envrc` 中写入一行 `use flake`。阅读并确认项目中的脚本可信后，运行 `direnv allow`。Zsh 进入目录时加载开发环境，离开时恢复原来的环境。nix-direnv 会缓存开发环境。修改 `.envrc` 后需要重新授权。
 
-## 更新 Dark Reader 和本地画板
+## 更新 Dark Reader
 
-[nvfetcher.toml](../nvfetcher.toml) 定义下载来源，[_sources](../_sources/) 记录版本与哈希。安装和重建直接使用已固定的版本。`nix flake update` 不会更新这两项。
+[nvfetcher.toml](../nvfetcher.toml) 定义下载来源，[_sources](../_sources/) 记录版本与哈希。安装和重建直接使用已固定的版本。`nix flake update` 不会更新该项。
 
-下面以 Dark Reader 为例。要更新[本地画板](whiteboard.md)，将过滤条件换成 `'^mcp-excalidraw$'`。先在临时目录生成文件，保留原版本以便回退。
+先在临时目录生成文件，保留原版本以便回退。
 
 ```sh
 cd /persist/boring
@@ -70,8 +70,7 @@ diff -ru _sources "$work/_sources"
 
 确认只有目标软件发生变化后，运行 `sudo install -m644 "$work"/_sources/generated.{nix,json} _sources/`，再用 `nixos apply --no-boot` 试用。需要还原源文件时，在同一个终端运行 `sudo install -m644 "$work"/backup/generated.{nix,json} _sources/`。
 
-- **Dark Reader**　检查[定制补丁](../home/dark-reader.nix)能否构建，重启 Chromium 确认配色。
-- **本地画板**　如果 npm 依赖变化，核对上游 `package-lock.json` 并更新 [home/board-package.nix](../home/board-package.nix) 中的 `npmDepsHash`。检查浏览器来源限制、画板同步和文件导出。官方的 `excalidraw` CLI 随系统 Nixpkgs 更新。
+- **Dark Reader**　检查[定制补丁](../pkgs/dark-reader.nix)能否构建，重启 Chromium 确认配色。
 
 试用通过后运行 `nixos apply`，让后续启动也使用新版本。
 
@@ -91,10 +90,10 @@ nixos apply --eval-only
 | 更新对象 | 命令 |
 | --- | --- |
 | RSCode | `sudo nix flake update rscode` |
-| Codex 和 Oh My Pi（`omp`） | `sudo nix flake update llm-agents` |
+| ChatGPT、Codex 和 Oh My Pi（`omp`） | `sudo nix flake update llm-agents` |
 | nix-locate 和 comma 的预构建索引 | `sudo nix flake update nix-index-database` |
 
-[llm-agents.nix](https://github.com/numtide/llm-agents.nix) 使用独立的 Nixpkgs。单独更新它会同时更新 Codex 和 OMP，系统的 Nixpkgs 版本保持不变。默认配置没有额外信任 Numtide 的二进制缓存，首次安装或升级时可能需要本机编译。
+[llm-agents.nix](https://github.com/numtide/llm-agents.nix) 使用独立的 Nixpkgs。单独更新它会同时更新 ChatGPT、Codex 和 OMP，系统的 Nixpkgs 版本保持不变。默认配置没有额外信任 Numtide 的二进制缓存，首次安装或升级时可能需要本机编译。
 
 ## 获取仓库的新改动
 

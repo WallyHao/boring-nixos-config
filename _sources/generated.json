@@ -13,26 +13,5 @@
             "url": "https://github.com/darkreader/darkreader/releases/download/v4.9.137/darkreader-chrome-mv3.zip"
         },
         "version": "4.9.137"
-    },
-    "mcp-excalidraw": {
-        "cargoLock": null,
-        "date": null,
-        "extract": null,
-        "name": "mcp-excalidraw",
-        "passthru": null,
-        "pinned": false,
-        "src": {
-            "deepClone": false,
-            "fetchSubmodules": false,
-            "leaveDotGit": false,
-            "name": null,
-            "owner": "yctimlin",
-            "repo": "mcp_excalidraw",
-            "rev": "v2.2.0",
-            "sha256": "sha256-G/uW61IjobYrupEop38kZZHogVJsx1npod3gvLHY9nw=",
-            "sparseCheckout": [],
-            "type": "github"
-        },
-        "version": "v2.2.0"
     }
 }

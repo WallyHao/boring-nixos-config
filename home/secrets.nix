@@ -3,7 +3,7 @@ let
   wifi = "7bef643d-fa4a-441d-8157-8f8f2cbd99fe";
   nmcli = "${pkgs.networkmanager}/bin/nmcli";
   hasNetwork = builtins.pathExists ../secrets/network.yaml;
-  prompt = pkgs.callPackage ./age-prompt.nix { inherit render; };
+  prompt = pkgs.callPackage ../pkgs/age-prompt.nix { inherit render; };
   unlock = pkgs.writeShellScript "age-unlock" ''
     set -euo pipefail
     umask 077

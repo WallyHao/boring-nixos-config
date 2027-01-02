@@ -1,16 +1,14 @@
 { agents, lib, pkgs, personal, ... }:
 let
-  inherit ((import ../config/proxy.nix).omp) url bypass;
+  proxy = import ../config/proxy.nix;
   omp = if !personal then agents.omp else pkgs.symlinkJoin {
     name = "omp-${agents.omp.version}";
     paths = [ agents.omp ];
     nativeBuildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
       wrapProgram "$out/bin/omp" \
-        --set PI_PROXY "${url}" \
-        --set HTTPS_PROXY "${url}" --set https_proxy "${url}" \
-        --set HTTP_PROXY "${url}" --set http_proxy "${url}" \
-        --set NO_PROXY "${bypass}" --set no_proxy "${bypass}"
+        --set PI_PROXY "${proxy.omp.url}" \
+        ${proxy.wrapFlags lib proxy.omp}
     '';
   };
 

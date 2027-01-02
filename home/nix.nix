@@ -1,11 +1,10 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 let
-  inherit ((import ../config/proxy.nix).nix) url bypass;
+  proxy = import ../config/proxy.nix;
   wrap =
     name: target:
     pkgs.writeShellScriptBin name ''
-      export HTTP_PROXY='${url}' HTTPS_PROXY='${url}' NO_PROXY='${bypass}'
-      export http_proxy='${url}' https_proxy='${url}' no_proxy='${bypass}'
+      ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: value: "export ${name}=${lib.escapeShellArg value}") (proxy.env proxy.nix))}
       exec ${target} "$@"
     '';
 in

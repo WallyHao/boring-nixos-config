@@ -2,23 +2,12 @@
 let
   proxy = import ../config/proxy.nix;
   inherit (import ../config/theme.nix) font;
-  extension = pkgs.callPackage ./dark-reader.nix { };
+  extension = pkgs.callPackage ../pkgs/dark-reader.nix { };
   colors = import ../config/base16.nix;
   rgb = hex: map (i: lib.fromHexString (builtins.substring i 2 hex)) [ 0 2 4 ];
   themeDir = "chromium-theme";
-  excalidrawWeb = pkgs.writeShellScriptBin "excalidraw-web" ''
-    exec ${config.programs.chromium.finalPackage}/bin/chromium --app=https://excalidraw.com/ "$@"
-  '';
 in
 {
-  home.packages = [ excalidrawWeb ];
-  xdg.desktopEntries.excalidraw-web = {
-    name = "Excalidraw";
-    exec = "${excalidrawWeb}/bin/excalidraw-web";
-    icon = "applications-graphics";
-    categories = [ "Graphics" ];
-  };
-
   # Only the manifest is managed. Chromium writes Cached Theme.pak next to it.
   xdg.configFile."${themeDir}/manifest.json" = {
     text = builtins.toJSON {

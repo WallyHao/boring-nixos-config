@@ -37,10 +37,5 @@ fi
 case $name in
     "$dashboard") exec systemctl --user start --no-block metacubexd.service ;; # @personal
     btop|nmtui|nvim|omp|codex|codex-shared) exec footclient -- "${args[@]}" ;;
-    board)
-        case $args[2] in
-            codex|omp) exec footclient -- "${args[@]}" ;;
-            *) exec -- "${args[@]}" ;;
-        esac ;;
     *) exec -- "${args[@]}" ;;
 esac

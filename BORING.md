@@ -35,7 +35,7 @@ NixOS Flakes　·　Home Manager　·　niri　·　Zenwritten
 | 锁屏 / 关闭显示器 | `Win + Alt + L` / `Win + Shift + P` |
 | 退出桌面会话 | `Win + Shift + E` |
 
-快速设置只在打开时运行。可调音量和亮度、查看电池与 `/persist` 剩余空间、切换勿扰模式、搜索剪贴板历史或启动 btop。没有背光设备时，亮度项保留并置灰。Network 旁的 Manage 会在 Foot 中打开 `nmtui`。History 和 `Win + V` 共用同一个 Rofi 列表，按 Esc 取消会保留当前剪贴板。
+快速设置只在打开时运行。可调音量和亮度、查看电池与 `/persist` 剩余空间、切换勿扰模式、搜索剪贴板历史或启动 btop。没有背光设备时，亮度项保留并置灰。Network 旁的 Manage 会在 Foot 中打开 `nmtui`。Bluetooth 旁的 Manage 可以开关适配器、扫描设备（20 秒后结束）、配对及连接或断开设备。没有适配器时显示不可用。History 和 `Win + V` 共用同一个 Rofi 列表，按 Esc 取消会保留当前剪贴板。
 
 空闲时不自动锁屏或熄屏。笔记本合盖仍会挂起，挂起前不自动锁屏。离开时可按 `Win + Alt + L` 手动锁屏。挂起时请保持硬盘连接。
 
@@ -46,8 +46,8 @@ NixOS Flakes　·　Home Manager　·　niri　·　Zenwritten
 | [RSCode](home/rscode.nix) | `rscode .` | 在当前项目打开编辑器，首次使用 Maple Mono NF CN 和桌面深色配色。 |
 | [Zathura](home/zathura.nix) | `zathura 文件.pdf` | 默认 PDF 查看器。界面跟随 Boring 配色与 Maple Mono NF CN，文档保留原色。 |
 | [Oh My Pi](home/omp.nix) | `omp` | 在项目目录启动，或在启动器中选择 `omp`。个人版每个会话最多同时运行 6 个子代理。首次运行时配置模型提供方。 |
-| [Codex CLI](home/codex.nix) | `codex` | 先解锁并确认 Mihomo 正常，首次使用运行 `codex login`。 |
-| [Excalidraw](docs/whiteboard.md) | `board` 或 `excalidraw-web` | 用 `board codex api` 或 `board omp db` 分别打开画板和 Agent。`board ls` 查看所有画板。访问官网前先解锁代理。 |
+| [ChatGPT 桌面版](home/packages.nix) | `chatgpt` | 先解锁并确认 Mihomo 正常，再从启动器或终端打开。 |
+| [Codex CLI](pkgs/codex.nix) | `codex` | 先解锁并确认 Mihomo 正常，首次使用运行 `codex login`。 |
 | [GitHub CLI](home/github.nix) | `gh api user --jq .login` | 解锁后检查当前 GitHub 账号，HTTPS Git 也使用此凭据。 |
 | Steam | 启动器中选择 `steam` | 首次运行等待客户端更新并登录。默认游戏库随家目录持久化。 |
 
@@ -75,8 +75,8 @@ Mihomo 在规则模式下直连南科大 `sustech.edu.cn` 及其所有子域名�
 
 | 流量 | 路由 |
 | :--- | :--- |
-| Chromium | 外网走 `127.0.0.1:7890`，代理不可用时外网访问失败。回环、私网和链路本地 IP、单段主机名及本地域名直连。 |
-| Codex CLI、Oh My Pi | 启动时设置 HTTP 和 HTTPS 代理，排除本机回环地址。OMP 还会设置 `PI_PROXY`。子进程可能继承这些变量。 |
+| Chromium、ChatGPT 桌面窗口 | 外网走 `127.0.0.1:7890`，代理不可用时外网访问失败。回环、私网和链路本地 IP、单段主机名及本地域名直连。 |
+| ChatGPT 后台进程、Codex CLI、Oh My Pi | 启动时设置 HTTP 和 HTTPS 代理，排除本机回环地址。OMP 还会设置 `PI_PROXY`。子进程可能继承这些变量。 |
 | Steam、steam-run | 使用 Mihomo 访问社区和商店。支持 `no_proxy` 的客户端直连本机、`steamcontent.com` 和 `steamserver.net`。游戏可能继承这些变量。 |
 | Nix、nixos-cli | `nix` 与 `nixos` wrapper 设置 HTTP 和 HTTPS 代理，排除本机回环地址；`nixos apply` 提权时保留代理变量。 |
 | 其他终端程序 | 默认不设置代理。没有全局代理、DNS 覆盖或 TUN。 |
@@ -127,7 +127,7 @@ gh api user --jq .login
 | 基础配色 | [base16.nix](config/base16.nix) | 16 个不带 `#` 的色值。桌面、终端、编辑器、PDF 查看器和浏览器共用。 |
 | 字体与补充色 | [theme.nix](config/theme.nix) | `font.family`、`font.points`、`font.pixels` 分开设置。保留 Foot 的亮色和启动器、工作区的灰色选中背景。 |
 | 边框宽度 | [theme.nix](config/theme.nix) | `borderWidth` 同时控制 niri 窗口、Waybar 左右模块、Rofi 命令栏和 Fcitx 5 候选框，默认 2 像素。 |
-| 代理 | [proxy.nix](config/proxy.nix) | Mihomo 监听端口、面板地址、Chromium、Codex、OMP、Nix 与 Steam 各自的绕过规则。 |
+| 代理 | [proxy.nix](config/proxy.nix) | Mihomo 监听端口、面板地址、Chromium、ChatGPT、Codex、OMP、Nix 与 Steam 各自的绕过规则。 |
 | 单项快捷键 | [keys.nix](config/keys.nix) | niri、快捷键面板和顶栏解锁提示共用。比如修改 `unlock` 会同时更新这三处。 |
 | 快捷键动作与组合 | [config.kdl](config/niri/config.kdl) · [shortcuts.py](config/shortcuts/shortcuts.py) | 直接查看或修改原始命令。方向、数字、滚轮及硬件键以成组方式展示，改动时同步检查面板文字。 |
 
@@ -163,12 +163,11 @@ nixos apply
 
 | 更新对象 | 命令 |
 | --- | --- |
-| Codex 和 OMP | `nix flake update llm-agents` |
+| ChatGPT、Codex 和 OMP | `nix flake update llm-agents` |
 | nix-locate 和 comma 的索引 | `nix flake update nix-index-database` |
 | Dark Reader | `nvfetcher -f '^dark-reader$'` |
-| 本地画板 | `nvfetcher -f '^mcp-excalidraw$'` |
 
-检查 `git diff -- flake.lock _sources`，按上面的步骤应用配置。升级本地画板时还要[核对 npm 依赖和本地补丁](docs/customization.md#更新-dark-reader-和本地画板)。
+检查 `git diff -- flake.lock _sources`，按上面的步骤应用配置。[核对本地补丁](docs/customization.md#更新-dark-reader)。
 
 个人版的 `codex-shared.service` 会在切换配置时保留旧进程。结束共享会话后，可以运行 `systemctl --user restart codex-shared.service` 切换到新版，或等下次重启。用 `codex --version` 和 `omp --version` 查看当前命令行版本。
 
@@ -191,7 +190,7 @@ SSH 在所有接口开放 TCP 22，仅允许 wallyhao 使用公钥登录。客�
 
 关机并等待断电后再换机，不要在挂起时拔盘。两台机器都用 UEFI 启动菜单选择同一块 USB 盘，无需重建或选择硬件配置。系统未配置 Secure Boot 签名。数据和浏览器会话随盘移动，请保管好硬盘。
 
-`hosts/configuration.nix` 同时提供 Intel 和 AMD 微码。udev 只为 i915 或 amdgpu 提供渲染设备别名，两个平台的 NVIDIA 独显都不会抢占该别名。若设备缺失，greetd 最多等 10 秒，随后由 niri 自动探测。屏幕分辨率和缩放由 niri 自动选择。合盖策略只在有盖子开关的设备上生效。
+`hosts/common.nix` 同时提供 Intel 和 AMD 微码。udev 只为 i915 或 amdgpu 提供渲染设备别名，两个平台的 NVIDIA 独显都不会抢占该别名。若设备缺失，greetd 最多等 10 秒，随后由 niri 自动探测。屏幕分辨率和缩放由 niri 自动选择。合盖策略只在有盖子开关的设备上生效。
 
 首次在每台机器启动后，检查渲染设备和输出。第二条命令在笔记本上应显示 `i915`，台式机上应显示 `amdgpu`。
 
@@ -232,9 +231,10 @@ Home Manager 在家目录下创建 Documents、Downloads、Pictures 和 Workspac
 | --- | --- |
 | [hosts/boring](hosts/boring/) | 主机入口、硬件和挂载配置 |
 | [nixos](nixos/) | 系统服务、驱动、网络与桌面 |
-| [home](home/) | Home Manager 模块和应用封装 |
+| [home](home/) | Home Manager 模块 |
+| [pkgs](pkgs/) | 本地打包配方与应用包装 |
 | [config](config/) | 应用原生配置、配色与快捷键 |
-| [nvfetcher.toml](nvfetcher.toml) · [_sources](_sources/) | Dark Reader 和本地画板的来源、固定版本与哈希 |
+| [nvfetcher.toml](nvfetcher.toml) · [_sources](_sources/) | Dark Reader 的来源、固定版本与哈希 |
 | [tests](tests/) | 便携性检查和虚拟机测试 |
 
 ## 构建与验证
@@ -247,6 +247,6 @@ bash tests/install-profiles.sh
 
 日常构建直接打印 Nix Store 路径，避免在仓库根目录生成 `result`。需要保留构建结果时，可将 `--no-link` 换成 `--out-link "$HOME/.cache/boring-system"`。
 
-便携配置测试检查微码、显卡与网卡驱动、渲染设备选择规则和移动盘挂载。账户测试验证改密和重启持久化。桌面测试通过虚拟机内的 Weston 提供嵌套显示，检查 greetd、niri、用户服务、Zsh 树状命令、direnv、命令索引、画板服务和快照、Foot、快速设置、Rofi、剪贴板和锁屏。Weston 只用于测试。虚拟机不覆盖物理显卡、固件引导、无线网络、真实密码库或合盖唤醒。
+便携配置测试检查微码、显卡与网卡驱动、渲染设备选择规则和移动盘挂载。账户测试验证改密和重启持久化。桌面测试通过虚拟机内的 Weston 提供嵌套显示，检查 greetd、niri、用户服务、Zsh 树状命令、direnv、命令索引、Foot、快速设置、Rofi、剪贴板和锁屏。Weston 只用于测试。虚拟机不覆盖物理显卡、固件引导、无线网络、真实密码库或合盖唤醒。
 
 参考 [niri 26.04 默认按键](https://github.com/niri-wm/niri/blob/v26.04/resources/default-config.kdl)、[Zenwritten Dark](https://github.com/zenbones-theme/zenbones.nvim/blob/main/extras/foot/zenwritten_dark.ini) 与 [Koru 的 btop 配色方法](https://github.com/WallyHao/koru-nixos-dotfiles/blob/b276a4a61197b7831fbbe2e44af418a3b19ae768/home/btop.nix)。

@@ -23,7 +23,7 @@
 <details>
 <summary>更多截图　·　快速设置与工作区概览</summary>
 
-**Win + T** 打开[快速设置](config/quick-settings/panel.py)，可以管理通知、查看剪贴板历史、打开网络设置。虚拟机里部分硬件控制不可用。
+**Win + T** 打开[快速设置](config/quick-settings/panel.py)，可以管理通知、查看剪贴板历史、打开网络和蓝牙设置。虚拟机里部分硬件控制不可用。
 
 [![左侧是快速设置和 Foot 终端，右侧是用 Nautilus 打开的配置目录。](docs/images/controls.png)](docs/images/controls.png)
 
@@ -44,12 +44,10 @@
 | 锁屏与空闲管理 | [swaylock](config/swaylock/config) · [swayidle](config/swayidle/config) |
 | 终端与 Shell | [Foot](config/foot/foot.ini) · [Zsh](config/zsh/.zshrc) |
 | 代码编辑器 | [RSCode](home/rscode.nix)（图形界面）· [Neovim](config/nvim/init.lua)（终端） |
-| 编程助手 | Codex（`codex`）· Oh My Pi（`omp`），由 [llm-agents.nix](docs/customization.md#更新依赖) 管理 |
-| 开发工具 | [nix-index 和 comma 查找命令、nix-direnv 加载项目环境](docs/customization.md#查找命令与加载项目环境) · [nvfetcher 更新源码](docs/customization.md#更新-dark-reader-和本地画板) |
+| AI 助手 | ChatGPT 桌面版（`chatgpt`）· Codex（`codex`）· Oh My Pi（`omp`），由 [llm-agents.nix](docs/customization.md#更新依赖) 管理 |
+| 开发工具 | [nix-index 和 comma 查找命令、nix-direnv 加载项目环境](docs/customization.md#查找命令与加载项目环境) · [nvfetcher 更新源码](docs/customization.md#更新-dark-reader) |
 | 中文输入 | [Fcitx 5 + Rime](nixos/input.nix) · [雾凇拼音](config/rime/) |
-| 浏览器 | [Chromium](home/chromium.nix) + [Dark Reader](home/dark-reader.nix) |
-| 画板 | [Excalidraw 官网与本地渲染](docs/whiteboard.md#官网绘图与本地渲染)（`excalidraw-web`、`excalidraw render`） |
-| 与 Agent 共用画板 | [本地 Excalidraw](docs/whiteboard.md)（`board codex api` 打开画板和 Agent，`board link api` 绑定项目） |
+| 浏览器 | [Chromium](home/chromium.nix) + [Dark Reader](pkgs/dark-reader.nix) |
 | 文件管理 | [Nautilus](nixos/desktop.nix) |
 | PDF 与电子书 | [Zathura](home/zathura.nix) |
 | 看图与影音播放 | [imv · mpv](home/packages.nix) |

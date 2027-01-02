@@ -13,7 +13,7 @@ system_uuid=11111111-2222-4333-8444-555555555555
 personal=false
 username=alice
 stage_config "$work/public"
-for file in secrets identities .sops.yaml .git hosts/boring nixos/{laptop.pub,ssh.nix} home/{secrets,github,mihomo,codex-shared}.nix; do
+for file in secrets identities .sops.yaml .git hosts/boring nixos/{laptop.pub,ssh.nix} home/{secrets,github,mihomo,codex-shared}.nix pkgs/{age-prompt,codex}.nix; do
     [[ ! -e $work/public/$file && ! -L $work/public/$file ]] || die "Unexpected public file: $file"
 done
 # A symlinked directory must not redirect an allowlisted file outside the source.
@@ -23,7 +23,7 @@ ln -s "$work/public/hosts" "$work/linked/hosts"
 if (source_dir="$work/linked"; stage_config "$work/rejected") 2>"$work/error"; then
     die 'Accepted a symlinked source directory'
 fi
-grep -Fxq 'Error: Invalid source: hosts/configuration.nix' "$work/error"
+grep -Fxq 'Error: Invalid source: hosts/common.nix' "$work/error"
 
 # Even the owner's login name cannot enable personal mode.
 username=wallyhao
